@@ -9,6 +9,25 @@ test.afterEach(async ({ request }) => {
     });
 });
 
+test("renvoie vers la connexion administrateur quand personne n'est connecté", async ({ adminShopsPage }) => {
+    await adminShopsPage.goto();
+
+    await expect(adminShopsPage.page).toHaveURL(/\/admin\/signin$/);
+});
+
+test("connecte l'administrateur et ouvre la page de validation", async ({ adminShopsPage }) => {
+    await adminShopsPage.signIn("admin@test.fr", "Motdepasse1!");
+
+    await expect(adminShopsPage.page).toHaveURL(/\/admin$/);
+    await expect(adminShopsPage.shopCard("Boulangerie Dupont")).toBeVisible();
+});
+
+test("affiche une erreur avec un mauvais mot de passe", async ({ adminShopsPage }) => {
+    await adminShopsPage.signIn("admin@test.fr", "faux");
+
+    await expect(adminShopsPage.page.getByText("Email ou mot de passe incorrect")).toBeVisible();
+});
+
 test("affiche un commerce en attente avec ses pièces justificatives", async ({ adminShopsPage }) => {
     await adminShopsPage.loginAsAdmin();
     await adminShopsPage.goto();

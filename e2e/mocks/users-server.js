@@ -4,6 +4,7 @@ const ID = "00000000-0000-0000-0000-000000000101";
 
 const port = Number(process.env.PORT ?? 4101);
 const takenEmail = "deja.inscrit@example.com";
+const admin = { email: "admin@test.fr", password: "Motdepasse1!" };
 
 const cities = [
     { id: ID, name: "Ville Imaginaire" },
@@ -55,6 +56,15 @@ const server = http.createServer(async (req, res) => {
         if (error) return sendJson(res, error.status, error.problem);
         const payload = Buffer.from(JSON.stringify({ shopId: ID })).toString("base64url");
         return sendJson(res, 201, { type: "Bearer", token: `header.${payload}.signature` });
+    }
+
+    if (req.url === "/api/users/auth/login" && req.method === "POST") {
+        const { email, password, role } = await readBody(req);
+        if (email !== admin.email || password !== admin.password || role !== "ADMIN") {
+            return sendJson(res, 401, { detail: "Identifiants invalides." });
+        }
+        const payload = Buffer.from(JSON.stringify({ role: "ADMIN" })).toString("base64url");
+        return sendJson(res, 200, { type: "Bearer", token: `header.${payload}.signature` });
     }
 
     sendJson(res, 404, { detail: "Not found" });
