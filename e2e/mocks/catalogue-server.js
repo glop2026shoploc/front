@@ -82,6 +82,14 @@ const server = http.createServer((req, res) => {
         return;
     }
 
+    // Comme catalogue : les routes admin et l'envoi des pièces demandent un token
+    const needsToken = req.url.startsWith("/api/catalogue/shops/admin/") || req.url.endsWith("/documents");
+    if (needsToken && !req.headers.authorization?.startsWith("Bearer ")) {
+        res.writeHead(401);
+        res.end();
+        return;
+    }
+
     if (req.url === "/api/catalogue/shops/admin/waiting" && req.method === "GET") {
         res.writeHead(200, { "Content-Type": "application/json" });
         res.end(JSON.stringify(waitingShops.filter((shop) => shop.status === "WAITING")));

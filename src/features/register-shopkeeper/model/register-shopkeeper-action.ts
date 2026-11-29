@@ -60,7 +60,7 @@ export async function registerShopkeeperAction(
         // Le shopId est dans la partie du milieu du token, encodée en base64
         const payload = JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString());
         for (const file of files) {
-            await uploadShopkeeperDocument(payload.shopId, file);
+            await uploadShopkeeperDocument(payload.shopId, file, token);
         }
     } catch {
         return {

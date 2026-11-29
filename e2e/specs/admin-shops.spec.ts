@@ -4,10 +4,13 @@ const SHOP_TO_ACCEPT = "00000000-0000-0000-0000-00000000000b";
 
 test.afterEach(async ({ request }) => {
     // Remet le commerce en attente dans le mock pour les tests suivants
-    await request.patch(`http://localhost:4100/api/catalogue/shops/admin/${SHOP_TO_ACCEPT}/status?status=WAITING`);
+    await request.patch(`http://localhost:4100/api/catalogue/shops/admin/${SHOP_TO_ACCEPT}/status?status=WAITING`, {
+        headers: { Authorization: "Bearer test" },
+    });
 });
 
 test("affiche un commerce en attente avec ses pièces justificatives", async ({ adminShopsPage }) => {
+    await adminShopsPage.loginAsAdmin();
     await adminShopsPage.goto();
 
     const card = adminShopsPage.shopCard("Boulangerie Dupont");
@@ -19,6 +22,7 @@ test("affiche un commerce en attente avec ses pièces justificatives", async ({ 
 });
 
 test("retire le commerce de la liste après l'avoir accepté", async ({ adminShopsPage }) => {
+    await adminShopsPage.loginAsAdmin();
     await adminShopsPage.goto();
     await adminShopsPage.accept("Fleuriste Martin");
 
