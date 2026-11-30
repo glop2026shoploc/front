@@ -41,7 +41,6 @@ export function RegisterShopkeeperForm({ cities, categories }: ShopkeeperOptions
     const [form, setForm] = useState<ShopkeeperRegistration>(initialFormState);
     const [isPending, setIsPending] = useState(false);
     const [documents, setDocuments] = useState<File[]>([]);
-    const [dataUsageConsent, setDataUsageConsent] = useState(false);
 
     function selectAddress(suggestion: AddressSuggestion) {
         // Présélectionne la ville de l'adresse si elle fait partie des villes de l'application.

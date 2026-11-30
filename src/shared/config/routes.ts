@@ -6,4 +6,5 @@ export const routes = {
     terms: "/confidentialite",
     privacyPolicy: "/politique-confidentialite",
     admin: "/admin",
+    adminSignIn: "/admin/signin",
 };

@@ -2,7 +2,6 @@ import { apiConfig } from "@/shared/config/api";
 import type { TokenResponse, ShopkeeperRegistration, AddShopKeeper, ShopLocation } from "./types";
 import {readProblemMessage} from "@/shared/api/problem-detail";
 import { apiFetch } from "@/shared/api/fetch";
-import { getSession } from "@/entities/user";
 
 export async function registerShopkeeper(shopkeeper: ShopkeeperRegistration): Promise<TokenResponse> {
     const response = await apiFetch(apiConfig.users+"/shopkeeper/register", {
@@ -48,12 +47,13 @@ export async function addShopkeeper(shopkeeper: AddShopKeeper): Promise<TokenRes
     return response.json();
 }
 
-export async function uploadShopkeeperDocument(shopId: string, file: File): Promise<void> {
+export async function uploadShopkeeperDocument(shopId: string, file: File, token: string): Promise<void> {
     const body = new FormData();
     body.append("file", file);
 
     const response = await fetch(`${apiConfig.catalogue}/shops/${shopId}/documents`, {
         method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
         body,
     });
 
