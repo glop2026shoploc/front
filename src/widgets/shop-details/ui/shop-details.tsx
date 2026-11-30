@@ -1,4 +1,7 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
+import { routes } from "@/shared/config/routes";
 import { getShop, getShopOpeningHours } from "@/entities/shop";
 import { getShopProducts } from "@/entities/product";
 import { getCities } from "@/entities/city";
@@ -28,6 +31,10 @@ export async function ShopDetails({ shopId }: { shopId: string }) {
 
     return (
         <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-10">
+            <Link href={routes.shops} className="flex w-fit items-center gap-1 text-sm text-muted-foreground hover:underline">
+                <ArrowLeft className="size-4" />
+                Retour aux commerçants
+            </Link>
             <div className="flex flex-col gap-1">
                 <p className="text-[11px] font-semibold tracking-widest text-muted-foreground uppercase">
                     {categoryNames.join(" · ")}
