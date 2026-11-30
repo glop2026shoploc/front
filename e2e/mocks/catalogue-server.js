@@ -27,6 +27,11 @@ const shops = [
     shop("404", "La Fournée du Moulin", "000002", "8", "rue du Moulin", null, null),
 ];
 
+const waitingShops = [
+    { shopId: "00000000-0000-0000-0000-00000000000a", name: "Boulangerie Dupont", siret: "12345678900013", address: { road: "rue de la République", number: "12" }, status: "WAITING" },
+    { shopId: "00000000-0000-0000-0000-00000000000b", name: "Fleuriste Martin", siret: "12345678900021", address: { road: "rue Nationale", number: "3" }, status: "WAITING" },
+];
+
 function sendPayload(res) {
     res.writeHead(200, { "Content-Type": "application/json" });
     res.end(
@@ -73,6 +78,42 @@ const server = http.createServer((req, res) => {
 
             currentMessage = message;
             sendPayload(res);
+        });
+        return;
+    }
+
+    // Comme catalogue : les routes admin et l'envoi des pièces demandent un token
+    const needsToken = req.url.startsWith("/api/catalogue/shops/admin/") || req.url.endsWith("/documents");
+    if (needsToken && !req.headers.authorization?.startsWith("Bearer ")) {
+        res.writeHead(401);
+        res.end();
+        return;
+    }
+
+    if (req.url === "/api/catalogue/shops/admin/waiting" && req.method === "GET") {
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(JSON.stringify(waitingShops.filter((shop) => shop.status === "WAITING")));
+        return;
+    }
+
+    const shop = waitingShops.find((s) => req.url.startsWith(`/api/catalogue/shops/admin/${s.shopId}/`));
+    if (shop && req.url.endsWith("/documents") && req.method === "GET") {
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(JSON.stringify([`http://localhost:4100/files/${shop.shopId}/kbis.pdf`]));
+        return;
+    }
+    if (shop && req.url.includes("/status?status=") && req.method === "PATCH") {
+        shop.status = req.url.split("status=")[1];
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(JSON.stringify(shop));
+        return;
+    }
+
+    if (req.url === "/api/catalogue/shops/00000000-0000-0000-0000-000000000101/documents" && req.method === "POST") {
+        req.resume();
+        req.on("end", () => {
+            res.writeHead(201);
+            res.end();
         });
         return;
     }

@@ -17,6 +17,7 @@ test("affiche la confirmation après une inscription valide", async ({ registerS
     await registerShopkeeperPage.goto();
     await registerShopkeeperPage.fill(shopkeeper);
     await registerShopkeeperPage.acceptConsent();
+    await registerShopkeeperPage.addDocument("kbis.pdf", "application/pdf", 1000);
     await registerShopkeeperPage.submit();
 
     await expect(registerShopkeeperPage.successAlert).toBeVisible();
@@ -26,6 +27,7 @@ test("affiche le message du backend quand l'e-mail est déjà utilisé", async (
     await registerShopkeeperPage.goto();
     await registerShopkeeperPage.fill({ ...shopkeeper, email: "deja.inscrit@example.com" });
     await registerShopkeeperPage.acceptConsent();
+    await registerShopkeeperPage.addDocument("kbis.pdf", "application/pdf", 1000);
     await registerShopkeeperPage.submit();
 
     await expect(registerShopkeeperPage.message("Un compte existe déjà avec cet e-mail.")).toBeVisible();
@@ -34,12 +36,24 @@ test("affiche le message du backend quand l'e-mail est déjà utilisé", async (
 test("refuse l'inscription sans consentement", async ({ registerShopkeeperPage }) => {
     await registerShopkeeperPage.goto();
     await registerShopkeeperPage.fill(shopkeeper);
+    await registerShopkeeperPage.addDocument("kbis.pdf", "application/pdf", 1000);
     await registerShopkeeperPage.submit();
 
     await expect(
         registerShopkeeperPage.message("Vous devez accepter l'utilisation de vos données personnelles pour créer un compte.")
     ).toBeVisible();
 });
+
+test("affiche une erreur quand les pièces justificatives dépassent 4 Mo", async ({ registerShopkeeperPage }) => {
+    await registerShopkeeperPage.goto();
+    await registerShopkeeperPage.fill(shopkeeper);
+    await registerShopkeeperPage.acceptConsent();
+    await registerShopkeeperPage.addDocument("kbis.pdf", "application/pdf", 5 * 1024 * 1024);
+    await registerShopkeeperPage.submit();
+
+    await expect(registerShopkeeperPage.message("ne doivent pas dépasser 4 Mo")).toBeVisible();
+});
+
 test("propose les adresses de l'IGN et localise le commerce choisi", async ({ registerShopkeeperPage }) => {
     await registerShopkeeperPage.mockAddressApi({
         label: "50 Boulevard Jean-Baptiste Lebas 59000 Lille",

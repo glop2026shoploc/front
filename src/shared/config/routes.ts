@@ -5,4 +5,6 @@ export const routes = {
     shops: "/commercants",
     terms: "/confidentialite",
     privacyPolicy: "/politique-confidentialite",
+    admin: "/admin",
+    adminSignIn: "/admin/signin",
 };
