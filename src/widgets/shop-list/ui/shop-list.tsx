@@ -94,6 +94,7 @@ export function ShopList({ items }: { items: ShopListItem[] }) {
                         shop={shop}
                         cityName={cityName}
                         distanceFromMeKm={distanceFromMeKm}
+                        showDirections={position !== undefined}
                         categoryNames={categoryNames}
                         isFavorite={shop.favorite}
                         onClickFavorite={() => updateFavoriteShopAction(shop.shopId, !shop.favorite)}

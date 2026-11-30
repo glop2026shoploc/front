@@ -31,9 +31,21 @@ test("n'affiche que les commerçants de la ville du client", async ({ shopsPage 
     await expect(shopsPage.page.getByText("Aucun commerçant trouvé")).toBeVisible();
 });
 
-test("propose un itinéraire Google Maps vers chaque commerçant", async ({ shopsPage }) => {
+test("sans position partagée, le lien Google Maps affiche seulement l'adresse du commerçant", async ({ shopsPage }) => {
     await shopsPage.loginAsClient(LILLE_ID);
     await shopsPage.goto();
+
+    await expect(shopsPage.shopCard("Au Bon Pain").getByRole("link", { name: "Voir sur Google Maps" })).toHaveAttribute(
+        "href",
+        /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=.*Lille$/
+    );
+});
+
+test("avec la position partagée, le lien Google Maps propose un itinéraire", async ({ shopsPage }) => {
+    await shopsPage.allowPosition(50.6383, 3.0705);
+    await shopsPage.loginAsClient(LILLE_ID);
+    await shopsPage.goto();
+    await shopsPage.useMyPositionButton.click();
 
     await expect(shopsPage.shopCard("Au Bon Pain").getByRole("link", { name: "Itinéraire Google Maps" })).toHaveAttribute(
         "href",
