@@ -1,6 +1,6 @@
 const http = require("node:http");
 
-const port = Number(process.env.PORT ?? 4103);
+const port = Number(process.env.PORT ?? 4100);
 let numberOfTestRequestSinceBeginning = 0;
 let currentMessage = "Message de test depuis la base";
 const LILLE_ID = "00000000-0000-0000-0000-000000000102";
