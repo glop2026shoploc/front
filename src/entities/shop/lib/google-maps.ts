@@ -6,6 +6,14 @@ export function formatShopAddress(address: ShopAddress, cityName: string): strin
 }
 
 /**
+ * Lien Google Maps qui affiche seulement l'adresse du commerce, sans itinéraire.
+ * Utilisé quand l'utilisateur n'a pas partagé sa position.
+ */
+export function googleMapsAddressUrl(fullAddress: string): string {
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fullAddress)}`;
+}
+
+/**
  * Lien d'itinéraire Google Maps vers le commerce
  * Le point de départ est la position de l'utilisateur, gérée par Google Maps.
  */
