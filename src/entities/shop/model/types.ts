@@ -18,3 +18,9 @@ export interface Shop {
     status: "WAITING" | "VALIDATED" | "REJECTED";
     favorite: boolean;
 }
+
+export interface OpeningHours {
+    dayOfWeek: number;
+    openTime: string;
+    closeTime: string;
+}

@@ -27,9 +27,29 @@ const shops = [
     shop("404", "La Fournée du Moulin", "000002", "8", "rue du Moulin", null, null),
 ];
 
-const waitingShops = [
+const testShops = [
     { shopId: "00000000-0000-0000-0000-00000000000a", name: "Boulangerie Dupont", siret: "12345678900013", address: { road: "rue de la République", number: "12" }, status: "WAITING" },
     { shopId: "00000000-0000-0000-0000-00000000000b", name: "Fleuriste Martin", siret: "12345678900021", address: { road: "rue Nationale", number: "3" }, status: "WAITING" },
+    {
+        shopId: "00000000-0000-0000-0000-00000000000c",
+        name: "Café du Marché",
+        siret: "12345678900039",
+        categoryIds: ["00000000-0000-0000-0000-000000000101"],
+        address: { road: "place du Général de Gaulle", number: "4", complement: null, cityId: "00000000-0000-0000-0000-000000000102" },
+        status: "VALIDATED",
+    },
+];
+
+const openingHours = [
+    { dayOfWeek: 1, openTime: "08:00:00", closeTime: "12:30:00" },
+    { dayOfWeek: 1, openTime: "14:00:00", closeTime: "19:00:00" },
+    { dayOfWeek: 2, openTime: "08:00:00", closeTime: "19:00:00" },
+    { dayOfWeek: 6, openTime: "09:00:00", closeTime: "18:00:00" },
+];
+
+const products = [
+    { productId: "00000000-0000-0000-0000-0000000000p1", name: "Café allongé", price: 2.5, pointsPrice: 25, earnedPoints: 0, quantity: 40 },
+    { productId: "00000000-0000-0000-0000-0000000000p2", name: "Croissant", price: 1.2, pointsPrice: null, earnedPoints: 3, quantity: 0 },
 ];
 
 function sendPayload(res) {
@@ -82,6 +102,22 @@ const server = http.createServer((req, res) => {
         return;
     }
 
+    const validatedShop = testShops[2];
+    if (req.url === `/api/catalogue/shops/${validatedShop.shopId}` && req.method === "GET") {
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(JSON.stringify(validatedShop));
+        return;
+    }
+    if (req.url === `/api/catalogue/shops/${validatedShop.shopId}/opening-hours` && req.method === "GET") {
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(JSON.stringify(openingHours));
+        return;
+    }
+    if (req.url === `/api/catalogue/shops/${validatedShop.shopId}/products` && req.method === "GET") {
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(JSON.stringify(products));
+        return;
+    }
     // Comme catalogue : les routes admin et l'envoi des pièces demandent un token
     const needsToken = req.url.startsWith("/api/catalogue/shops/admin/") || req.url.endsWith("/documents");
     if (needsToken && !req.headers.authorization?.startsWith("Bearer ")) {
@@ -92,11 +128,11 @@ const server = http.createServer((req, res) => {
 
     if (req.url === "/api/catalogue/shops/admin/waiting" && req.method === "GET") {
         res.writeHead(200, { "Content-Type": "application/json" });
-        res.end(JSON.stringify(waitingShops.filter((shop) => shop.status === "WAITING")));
+        res.end(JSON.stringify(testShops.filter((shop) => shop.status === "WAITING")));
         return;
     }
 
-    const shop = waitingShops.find((s) => req.url.startsWith(`/api/catalogue/shops/admin/${s.shopId}/`));
+    const shop = testShops.find((s) => req.url.startsWith(`/api/catalogue/shops/admin/${s.shopId}/`));
     if (shop && req.url.endsWith("/documents") && req.method === "GET") {
         res.writeHead(200, { "Content-Type": "application/json" });
         res.end(JSON.stringify([`http://localhost:4100/files/${shop.shopId}/kbis.pdf`]));
