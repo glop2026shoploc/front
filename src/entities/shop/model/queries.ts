@@ -42,3 +42,12 @@ export async function updateShopStatus(shopId: string, status: "VALIDATED" | "RE
         throw new Error(`Erreur lors du changement de statut ${response.status}`);
     }
 }
+
+/** Ajoute ou retire le commerce des favoris du client connecté. */
+export async function setShopFavorite(shopId: string, isFavorite: boolean): Promise<void> {
+    const response = await apiFetch(`${apiConfig.catalogue}/shops/${encodeURIComponent(shopId)}/favorite?isFavorite=${isFavorite}`, { method: "POST" });
+
+    if (!response.ok) {
+        throw new Error(`Erreur lors de la mise à jour des favoris : ${response.status}`);
+    }
+}
