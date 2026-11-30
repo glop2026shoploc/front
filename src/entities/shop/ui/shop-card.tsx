@@ -1,4 +1,6 @@
-import { MapPin } from "lucide-react";
+import Link from "next/link";
+import { MapPin, Store } from "lucide-react";
+import { routes } from "@/shared/config/routes";
 import { formatDistance } from "@/shared/lib/geo";
 import { Badge } from "@/shared/ui/badge";
 import { buttonVariants } from "@/shared/ui/button";
@@ -26,7 +28,11 @@ export function ShopCard({shop,cityName,distanceFromMeKm,categoryNames,
     return (
         <Card data-testid="shop-card">
             <CardHeader>
-                <CardTitle>{shop.name}</CardTitle>
+                <CardTitle>
+                    <Link href={routes.shop(shop.shopId)} className="hover:underline">
+                        {shop.name}
+                    </Link>
+                </CardTitle>
                 <CardDescription>{address}</CardDescription>
                 <CardAction>
                     <FavoriteIcon isFavorite={isFavorite} onClick={onClickFavorite} />
@@ -40,7 +46,11 @@ export function ShopCard({shop,cityName,distanceFromMeKm,categoryNames,
                     </Badge>
                 ))}
             </CardContent>
-            <CardFooter>
+            <CardFooter className="flex flex-wrap gap-2">
+                <Link href={routes.shop(shop.shopId)} className={buttonVariants({ size: "sm" })}>
+                    <Store />
+                    Voir la fiche
+                </Link>
                 <a
                     href={googleMapsDirectionsUrl(shop.name, address)}
                     target="_blank"
