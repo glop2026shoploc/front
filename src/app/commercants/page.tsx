@@ -77,7 +77,8 @@ export default async function CommercantsPage() {
                 items={shops.map((shop) => ({
                     shop,
                     cityName,
-                    categoryNames: [categoryNameById.get(shop.category.categoryId)]
+                    categoryNames: shop.categoryIds
+                        .map((id) => categoryNameById.get(id))
                         .filter((name): name is string => name !== undefined),
                 }))}
             />

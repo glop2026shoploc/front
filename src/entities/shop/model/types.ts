@@ -13,7 +13,8 @@ export interface Shop {
     shopId: string;
     name: string;
     siret: string;
-    category: { categoryId: string; name?: string };
+    categoryIds: string[];
     address: ShopAddress;
     status: "WAITING" | "VALIDATED" | "REJECTED";
+    favorite: boolean;
 }

@@ -15,10 +15,7 @@ function shop(id, name, categoryId, number, road, latitude, longitude, status = 
         shopId: id,
         name,
         siret: "10000000000011",
-        category: {
-            categoryId,
-            name: categories.find((category) => category.categoryId === categoryId)?.name,
-        },
+        categoryIds: [categoryId],
         address: { addressId: id, road, number, complement: null, cityId: LILLE_ID, latitude, longitude },
         status,
     };
