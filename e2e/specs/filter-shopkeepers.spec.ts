@@ -13,6 +13,7 @@ test.describe("US-207 : filtrer les commerçants par catégorie", () => {
         await commercantsPage.filterBy("Boulangerie");
         await expect(commercantsPage.cards).toHaveCount(2);
         await expect(commercantsPage.cards).toContainText(["Au Bon Pain", "La Fournée du Moulin"]);
+        await expect(commercantsPage.count).toHaveText("2 commerçants à Lille");
     });
 
     test("met à jour la liste quand on change de catégorie", async ({ commercantsPage }) => {

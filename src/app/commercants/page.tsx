@@ -69,11 +69,9 @@ export default async function CommercantsPage() {
 
     return (
         <Layout>
-            <p className="text-sm text-muted-foreground" role="status">
-                {shops.length} commerçant{shops.length > 1 ? "s" : ""} à {cityName}
-            </p>
             <ShopList
                 categories={categories}
+                cityName={cityName}
                 items={shops.map((shop) => ({
                     shop,
                     cityName,

@@ -33,7 +33,7 @@ const POSITION_ERRORS = {
  * affiche la distance de chaque commerce depuis sa position et trie du plus proche au plus lointain.
  * La position n'est utilisée que dans le navigateur : elle n'est ni envoyée ni enregistrée.
  */
-export function ShopList({ items, categories }: { items: ShopListItem[]; categories: Category[] }) {
+export function ShopList({ items, categories, cityName }: { items: ShopListItem[]; categories: Category[]; cityName: string }) {
     const [state, setState] = useState<PositionState>({ status: "idle" });
     const { categoryId, setCategoryId, filteredShops } = useFiltreShops(items.map((item) => item.shop));
 
@@ -72,11 +72,11 @@ export function ShopList({ items, categories }: { items: ShopListItem[]; categor
     return (
         <div className="flex flex-col gap-4">
             <ShopCategoryFilter value={categoryId} categories={categories} onChange={setCategoryId} />
-            {sorted.length === 0 && (
-                <p role="status" className="text-sm text-muted-foreground">
-                    Aucun commerçant trouvé
-                </p>
-            )}
+            <p role="status" className="text-sm text-muted-foreground">
+                {sorted.length === 0
+                    ? "Aucun commerçant trouvé"
+                    : `${sorted.length} commerçant${sorted.length > 1 ? "s" : ""} à ${cityName}`}
+            </p>
             <div className="flex flex-col gap-2 rounded-lg border p-3 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-sm text-muted-foreground">
                     {position

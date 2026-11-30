@@ -5,12 +5,14 @@ export class CommercantsPage {
     readonly cards: Locator;
     readonly emptyMessage: Locator;
     readonly pendingShopName: Locator;
+    readonly count: Locator;
 
     constructor(private readonly page: Page) {
         this.categorySelect = page.getByLabel("Catégorie");
         this.cards = page.getByTestId("shop-card");
         this.emptyMessage = page.getByText("Aucun commerçant trouvé", { exact: true });
         this.pendingShopName = page.getByText("Shop en attente");
+        this.count = page.getByRole("status");
     }
 
     async goto() {
