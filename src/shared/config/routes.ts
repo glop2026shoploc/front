@@ -3,6 +3,7 @@ export const routes = {
     signUp: "/registration",
     signIn: "/signin",
     shops: "/commercants",
+    profile: "/profile",
     terms: "/confidentialite",
     privacyPolicy: "/politique-confidentialite",
     admin: "/admin",

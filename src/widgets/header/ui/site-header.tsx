@@ -2,12 +2,15 @@ import Link from "next/link";
 import { routes } from "@/shared/config/routes";
 import { siteConfig } from "@/shared/config/site";
 import { buttonVariants } from "@/shared/ui/button";
-import { getSession, getSessionClaims } from "@/entities/user";
+import { getProfile, getSession, getSessionClaims } from "@/entities/user";
 import { LogoutButton } from "@/features/logout";
+import { UserIcon } from "@/features/see-profile";
 
 export async function SiteHeader() {
     const isLoggedIn = !!(await getSession());
     const session = await getSessionClaims();
+    // Seulement si connecté : sinon l'API répond 401 et le header ferait planter tout le site
+    const profile = isLoggedIn ? await getProfile() : undefined;
     return (
         <header className="border-b">
             <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-4">
@@ -21,7 +24,12 @@ export async function SiteHeader() {
                         </Link>
                     )}
                     {
-                        isLoggedIn? (<LogoutButton />)
+                        isLoggedIn? (
+                        <>
+                        <UserIcon imageUrl={profile?.userImageUrl ?? null}/>
+                        <LogoutButton />
+                        </>
+                        )
                         :
                             
                         <>
