@@ -40,7 +40,7 @@ export function RegisterShopkeeperForm({ cities, categories }: ShopkeeperOptions
     const [result, setResult] = useState<RegisterShopkeeperResult | null>(null);
     const [form, setForm] = useState<ShopkeeperRegistration>(initialFormState);
     const [isPending, setIsPending] = useState(false);
-    const [dataUsageConsent, setDataUsageConsent] = useState(false);
+    const [documents, setDocuments] = useState<File[]>([]);
 
     function selectAddress(suggestion: AddressSuggestion) {
         // Présélectionne la ville de l'adresse si elle fait partie des villes de l'application.
@@ -74,8 +74,23 @@ export function RegisterShopkeeperForm({ cities, categories }: ShopkeeperOptions
         <form
             onSubmit={async (event) => {
                 event.preventDefault();
+
+                let totalSize = 0;
+                for (const file of documents) {
+                    totalSize += file.size;
+                }
+                if (totalSize > 4 * 1024 * 1024) {
+                    setResult({ success: false, message: "Les pièces justificatives ne doivent pas dépasser 4 Mo au total." });
+                    return;
+                }
+
+                const formData = new FormData();
+                for (const file of documents) {
+                    formData.append("documents", file);
+                }
+
                 setIsPending(true);
-                const outcome = await registerShopkeeperAction(form);
+                const outcome = await registerShopkeeperAction(form, formData);
                 setIsPending(false);
                 setResult(outcome);
             }}
@@ -219,6 +234,18 @@ export function RegisterShopkeeperForm({ cities, categories }: ShopkeeperOptions
                 <FieldHint id="password-hint">
                     Au moins 12 caractères, avec une majuscule, une minuscule, un chiffre et un caractère spécial.
                 </FieldHint>
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+                <Label htmlFor="documents">Pièces justificatives (Kbis, pièce d’identité)</Label>
+                <Input
+                    id="documents"
+                    type="file"
+                    multiple
+                    accept=".pdf,.jpg,.jpeg,.png"
+                    onChange={(e) => setDocuments(Array.from(e.target.files ?? []))}
+                    required
+                />
             </div>
 
             <div className="flex items-start gap-2 text-sm">

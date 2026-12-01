@@ -23,6 +23,7 @@ export class RegisterShopkeeperPage {
     readonly emailInput: Locator;
     readonly passwordInput: Locator;
     readonly consentCheckbox: Locator;
+    readonly documentsInput: Locator;
     readonly submitButton: Locator;
     readonly successAlert: Locator;
     readonly addressLocatedHint: Locator;
@@ -38,6 +39,7 @@ export class RegisterShopkeeperPage {
         this.emailInput = page.getByLabel("E-mail", { exact: true });
         this.passwordInput = page.getByLabel("Mot de passe", { exact: true });
         this.consentCheckbox = page.getByRole("checkbox");
+        this.documentsInput = page.getByLabel("Pièces justificatives");
         this.submitButton = page.getByRole("button", { name: "S'inscrire" });
         this.successAlert = page.getByText("Inscription envoyée");
         this.addressLocatedHint = page.getByText("Adresse localisée", { exact: false });
@@ -68,6 +70,10 @@ export class RegisterShopkeeperPage {
 
     async acceptConsent() {
         await this.consentCheckbox.click();
+    }
+
+    async addDocument(name: string, mimeType: string, size: number) {
+        await this.documentsInput.setInputFiles({ name, mimeType, buffer: Buffer.alloc(size) });
     }
 
     async submit() {
