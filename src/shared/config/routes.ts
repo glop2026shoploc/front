@@ -8,4 +8,5 @@ export const routes = {
     privacyPolicy: "/politique-confidentialite",
     admin: "/admin",
     adminSignIn: "/admin/signin",
+    myOrders: "/my-orders"
 };

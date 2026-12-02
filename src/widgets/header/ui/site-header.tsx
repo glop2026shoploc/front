@@ -4,6 +4,7 @@ import { siteConfig } from "@/shared/config/site";
 import { buttonVariants } from "@/shared/ui/button";
 import { getSession, getSessionClaims } from "@/entities/user";
 import { LogoutButton } from "@/features/logout";
+import {Package} from "lucide-react";
 
 export async function SiteHeader() {
     const isLoggedIn = !!(await getSession());
@@ -20,6 +21,15 @@ export async function SiteHeader() {
                             Commerçants
                         </Link>
                     )}
+
+                    {
+                        session?.role === "CLIENT" && (
+                            <Link href={routes.myOrders} className="font-medium hover:underline">
+                                <Package /> Mes commandes
+                            </Link>
+                        )
+                    }
+
                     {
                         isLoggedIn? (<LogoutButton />)
                         :
