@@ -1,17 +1,18 @@
-import {Order, OrderCard, orderStatusGroups} from "@/entities/order";
+import { OrderListItem, orderStatusGroups, type Order } from "@/entities/order";
 
-export interface OrderListItem {
+export interface OrderListEntry {
     order: Order;
     shopName: string;
 }
 
-export function OrderList( { orders }: { orders: OrderListItem[] }) {
+export function OrderList({ orders }: { orders: OrderListEntry[] }) {
     const sorted = [...orders].sort(
-        (a, b) => new Date(b.order.createdAt).getTime() - new Date(a.order.createdAt).getTime());
+        (a, b) => new Date(b.order.createdAt).getTime() - new Date(a.order.createdAt).getTime()
+    );
 
     return (
         <>
-            <div>
+            <div className="flex flex-col gap-8">
                 {orderStatusGroups.map((group) => {
                     const groupItems = sorted.filter(({ order }) => group.statuses.includes(order.status));
                     if (group.hideWhenEmpty && groupItems.length === 0) {
@@ -27,10 +28,10 @@ export function OrderList( { orders }: { orders: OrderListItem[] }) {
                             {groupItems.length === 0 ? (
                                 <p className="text-sm text-muted-foreground">{group.emptyMessage}</p>
                             ) : (
-                                <ul className="grid gap-4 sm:grid-cols-2">
+                                <ul className="divide-y overflow-hidden rounded-lg border">
                                     {groupItems.map(({ order, shopName }) => (
                                         <li key={order.orderId}>
-                                            <OrderCard order={order} shopName={shopName} />
+                                            <OrderListItem order={order} shopName={shopName} />
                                         </li>
                                     ))}
                                 </ul>
@@ -40,5 +41,5 @@ export function OrderList( { orders }: { orders: OrderListItem[] }) {
                 })}
             </div>
         </>
-    )
+    );
 }

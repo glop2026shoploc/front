@@ -8,6 +8,7 @@ export interface Order {
     pickupDeadline: string | null;
     totalPrice: number;
     lines: OrderLine[];
+    pickupCode: string;
 }
 
 export type OrderStatus = "PAID" | "IN_PROGRESS" | "READY" | "COLLECTED" | "EXPIRED";

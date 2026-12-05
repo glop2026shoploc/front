@@ -56,7 +56,7 @@ export default async function MyOrders() {
     return (
         <Layout>
             <OrderList
-                items={orders.map((order) => ({
+                orders={orders.map((order) => ({
                     order,
                     shopName: shopNameById.get(order.shopId) ?? "Commerce indisponible",
                 }))}
