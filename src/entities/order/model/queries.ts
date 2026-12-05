@@ -1,6 +1,6 @@
 import {apiConfig} from "@/shared/config/api";
 import {apiFetch} from "@/shared/api/fetch";
-import {Order} from "@/entities/order/model/type";
+import {Order} from "@/entities/order/model/types";
 
 
 export async function getMyOrders(): Promise<Order[]> {
