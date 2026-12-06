@@ -4,6 +4,7 @@ export const routes = {
     signIn: "/signin",
     shops: "/commercants",
     profile: "/profile",
+    shop: (shopId: string) => `/commercants/${encodeURIComponent(shopId)}`,
     terms: "/confidentialite",
     privacyPolicy: "/politique-confidentialite",
     admin: "/admin",
