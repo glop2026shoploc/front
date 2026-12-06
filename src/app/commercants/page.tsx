@@ -69,25 +69,17 @@ export default async function CommercantsPage() {
 
     return (
         <Layout>
-            <p className="text-sm text-muted-foreground" role="status">
-                {shops.length} commerçant{shops.length > 1 ? "s" : ""} à {cityName}
-            </p>
-            {shops.length === 0 ? (
-                <Alert>
-                    <AlertTitle>Aucun commerçant trouvé</AlertTitle>
-                    <AlertDescription>Aucun commerçant partenaire dans votre ville pour le moment.</AlertDescription>
-                </Alert>
-            ) : (
-                <ShopList
-                    items={shops.map((shop) => ({
-                        shop,
-                        cityName,
-                        categoryNames: shop.categoryIds
-                            .map((id) => categoryNameById.get(id))
-                            .filter((name): name is string => name !== undefined),
-                    }))}
-                />
-            )}
+            <ShopList
+                categories={categories}
+                cityName={cityName}
+                items={shops.map((shop) => ({
+                    shop,
+                    cityName,
+                    categoryNames: shop.categoryIds
+                        .map((id) => categoryNameById.get(id))
+                        .filter((name): name is string => name !== undefined),
+                }))}
+            />
         </Layout>
     );
 }
