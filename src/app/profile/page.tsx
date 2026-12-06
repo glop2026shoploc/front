@@ -25,12 +25,17 @@ function Layout({ children }: { children: React.ReactNode }) {
     );
 }
 
-export default async function ProfilePage() {
-    if (!(await getSessionClaims())) redirect(routes.signIn);
+interface ProfilePageProps {
+  searchParams: Promise<{ role?: string}>;
+}
 
+
+export default async function ProfilePage({ searchParams }: ProfilePageProps) {
+    if (!(await getSessionClaims())) redirect(routes.signIn);
+    const { role } = await searchParams;
     return (
         <Layout>
-            <Profile />
+            <Profile role={role} />
         </Layout>
     );
 }

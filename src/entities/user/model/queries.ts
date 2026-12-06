@@ -16,7 +16,7 @@ export async function login(credentials: Credentials, role: Role): Promise<Token
 }
 
 export async function getProfile(): Promise<UserProfile> {
-    const response:Response = await apiFetch(`${apiConfig.users}/me`, 
+    const response:Response = await apiFetch(`${apiConfig.users}/profile/me`, 
         {method: "GET"}
     )
     console.log(response);
