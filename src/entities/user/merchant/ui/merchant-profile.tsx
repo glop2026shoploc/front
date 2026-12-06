@@ -1,12 +1,15 @@
-import { MerchantInfo } from "../../model/types"
+import { BriefcaseIcon } from "lucide-react";
+import type { MerchantInfo } from "../../model/types";
+import { ProfileInfoRow } from "../../ui/profile-info-row";
 
-export interface MerchantProfileCardProps{
+export interface MerchantProfileCardProps {
     merchantInfo: MerchantInfo;
 }
 
-export function MerchantProfileCard({merchantInfo}:MerchantProfileCardProps){
-    return <div>
-        <p>Role rattaché : {merchantInfo.employeeRole}</p>
-    </div>
-
+export function MerchantProfileCard({ merchantInfo }: MerchantProfileCardProps) {
+    return (
+        <dl className="grid gap-2 sm:grid-cols-2">
+            <ProfileInfoRow icon={BriefcaseIcon} label="Rôle dans le commerce" value={merchantInfo.employeeRole} />
+        </dl>
+    );
 }
