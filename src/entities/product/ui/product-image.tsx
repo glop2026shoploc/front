@@ -20,6 +20,7 @@ export function ProductImage({ name, imageUrl, className }: ProductImageProps) {
     }
 
     return (
+        // eslint-disable-next-line @next/next/no-img-element
         <img src={imageUrl} alt={name} loading="lazy" className={cn("size-12 shrink-0 rounded-md object-cover", className)} />
     );
 }

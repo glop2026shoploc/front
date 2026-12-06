@@ -23,6 +23,7 @@ export function ProductCard({ product, action }: ProductCardProps) {
         >
             <div className="relative aspect-4/3 bg-muted">
                 {product.imageUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
                     <img
                         src={product.imageUrl}
                         alt={product.name}
