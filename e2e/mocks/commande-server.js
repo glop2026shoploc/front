@@ -74,6 +74,16 @@ const server = http.createServer((req, res) => {
         return sendJson(res, 200, clientId === CLIENT_AVEC_COMMANDES ? orders : []);
     }
 
+    const orderMatch = req.url.match(/^\/orders\/([^/]+)$/);
+    if (orderMatch && req.method === "GET") {
+        const clientId = clientIdFrom(req);
+        if (!clientId) return sendJson(res, 401, { detail: "Token manquant." });
+        if (clientId === CLIENT_EN_ERREUR) return sendJson(res, 500, { detail: "Erreur interne." });
+        const found = clientId === CLIENT_AVEC_COMMANDES ? orders.find((o) => o.orderId === orderMatch[1]) : undefined;
+        if (!found) return sendJson(res, 404, { detail: "Commande introuvable." });
+        return sendJson(res, 200, found);
+    }
+
     sendJson(res, 404, { detail: "Not found" });
 });
 

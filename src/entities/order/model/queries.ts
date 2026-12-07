@@ -12,3 +12,16 @@ export async function getMyOrders(): Promise<Order[]> {
 
     return response.json();
 }
+
+export async function getOrder(orderId: string): Promise<Order | null> {
+    const response = await apiFetch(`${apiConfig.commande}/orders/${encodeURIComponent(orderId)}`);
+
+    if (response.status === 404) {
+        return null;
+    }
+    if (!response.ok) {
+        throw new Error(`Erreur lors du chargement de la commande : ${response.status}`);
+    }
+
+    return response.json();
+}
