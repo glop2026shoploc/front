@@ -7,6 +7,7 @@ import { AdminShopsPage } from "../page-objects/admin-shops.page";
 import { ShopDetailsPage } from "../page-objects/shop-details.page";
 import { ShopsPage } from "../page-objects/shops.page";
 import { WalletPage } from "../page-objects/wallet.page";
+import { CartPage } from "../page-objects/cart.page";
 
 type Fixtures = {
     catalogueTestPage: CatalogueTestPage;
@@ -17,6 +18,7 @@ type Fixtures = {
     shopDetailsPage: ShopDetailsPage;
     shopsPage: ShopsPage;
     walletPage: WalletPage;
+    cartPage: CartPage;
 };
 
 export const test = base.extend<Fixtures>({
@@ -34,6 +36,7 @@ export const test = base.extend<Fixtures>({
     shopDetailsPage: async ({ page }, use) => use(new ShopDetailsPage(page)),
     shopsPage: async ({ page }, use) => use(new ShopsPage(page)),
     walletPage: async ({ page }, use) => use(new WalletPage(page)),
+    cartPage: async ({ page }, use) => use(new CartPage(page)),
 });
 
 export { expect };

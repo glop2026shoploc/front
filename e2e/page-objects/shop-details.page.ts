@@ -15,6 +15,10 @@ export class ShopDetailsPage {
         return this.page.getByRole("row").filter({ hasText: name });
     }
 
+    productCard(name: string) {
+        return this.page.getByTestId("product-card").filter({ hasText: name });
+    }
+
     openStatus() {
         return this.page.locator('[data-slot="card-title"]', { hasText: "Horaires" }).locator('[data-slot="badge"]');
     }

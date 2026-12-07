@@ -5,4 +5,5 @@ export interface Product {
     pointsPrice: number | null;
     earnedPoints: number;
     quantity: number;
+    imageUrl: string | null;
 }
