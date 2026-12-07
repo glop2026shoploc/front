@@ -9,6 +9,8 @@ export const routes = {
     privacyPolicy: "/politique-confidentialite",
     admin: "/admin",
     adminSignIn: "/admin/signin",
+    myOrders: "/my-orders",
+    myOrder: (orderId: string) => `/my-orders/${encodeURIComponent(orderId)}`,
     adminProductPhotos: (shopId?: string) =>
         shopId ? `/admin/photos-produits?shopId=${encodeURIComponent(shopId)}` : "/admin/photos-produits",
 };

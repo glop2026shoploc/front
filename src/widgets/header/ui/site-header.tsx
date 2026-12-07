@@ -5,6 +5,7 @@ import { siteConfig } from "@/shared/config/site";
 import { buttonVariants } from "@/shared/ui/button";
 import { getSession, getSessionClaims } from "@/entities/user";
 import { LogoutButton } from "@/features/logout";
+import {Package} from "lucide-react";
 import { getCart, type Cart } from "@/entities/cart";
 
 async function getCartSummary(): Promise<Cart | null> {
@@ -31,6 +32,15 @@ export async function SiteHeader() {
                             Commerçants
                         </Link>
                     )}
+
+                    {
+                        session?.role === "CLIENT" && (
+                            <Link href={routes.myOrders} className="font-medium hover:underline">
+                                <Package /> Mes commandes
+                            </Link>
+                        )
+                    }
+
                     {session?.role === "CLIENT" && (
                         <Link href={routes.cart} className="relative flex items-center gap-1 font-medium hover:underline">
                             <ShoppingCart className="size-4" />
