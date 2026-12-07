@@ -28,6 +28,11 @@ export class WalletPage {
     }
 
     async recharge(amount: string, card = { holder: "Julie Martin", number: "4970 1012 3456 7890", expiry: "12/30", cvc: "123" }) {
+        // Attendre l'hydratation React : remplir un input contrôlé avant fait perdre la valeur (vu sur WebKit)
+        await this.page.waitForFunction(() => {
+            const input = document.getElementById("amount");
+            return !!input && Object.keys(input).some((key) => key.startsWith("__reactFiber"));
+        });
         await this.amountInput.fill(amount);
         await this.page.getByLabel("Titulaire de la carte").fill(card.holder);
         await this.page.getByLabel("Numéro de carte").fill(card.number);
