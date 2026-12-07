@@ -9,8 +9,8 @@ test("affiche la fiche d'un commerce validé", async ({ shopDetailsPage }) => {
     await expect(shopDetailsPage.text("4 place du Général de Gaulle, Lille")).toBeVisible();
     await expect(shopDetailsPage.row("Lundi")).toContainText("08:00 - 12:30, 14:00 - 19:00");
     await expect(shopDetailsPage.row("Mercredi")).toContainText("Fermé");
-    await expect(shopDetailsPage.row("Café allongé")).toContainText("25 pts");
-    await expect(shopDetailsPage.row("Croissant")).toContainText("Rupture de stock");
+    await expect(shopDetailsPage.productCard("Café allongé")).toContainText("2,50");
+    await expect(shopDetailsPage.productCard("Croissant")).toContainText("Rupture de stock");
     await expect(shopDetailsPage.text("1 article(s) peuvent être payés avec vos points.")).toBeVisible();
 });
 

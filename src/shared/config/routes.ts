@@ -4,10 +4,13 @@ export const routes = {
     signIn: "/signin",
     shops: "/commercants",
     shop: (shopId: string) => `/commercants/${encodeURIComponent(shopId)}`,
+    cart: "/panier",
     terms: "/confidentialite",
     privacyPolicy: "/politique-confidentialite",
     admin: "/admin",
     adminSignIn: "/admin/signin",
     myOrders: "/my-orders",
     myOrder: (orderId: string) => `/my-orders/${encodeURIComponent(orderId)}`,
+    adminProductPhotos: (shopId?: string) =>
+        shopId ? `/admin/photos-produits?shopId=${encodeURIComponent(shopId)}` : "/admin/photos-produits",
 };
