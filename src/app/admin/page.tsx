@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSessionClaims } from "@/entities/user";
 import { routes } from "@/shared/config/routes";
@@ -17,5 +18,15 @@ export default async function AdminPage() {
         redirect(routes.adminSignIn);
     }
 
-    return <ShopValidation />;
+    return (
+        <>
+            <div className="mx-auto flex max-w-5xl justify-end px-4 pt-6">
+                {/* Accès temporaire, en attendant l'espace commerçant */}
+                <Link href={routes.adminProductPhotos()} className="text-sm font-medium hover:underline">
+                    Photos des produits →
+                </Link>
+            </div>
+            <ShopValidation />
+        </>
+    );
 }

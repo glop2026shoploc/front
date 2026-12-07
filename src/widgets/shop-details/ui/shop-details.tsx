@@ -1,15 +1,18 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
+import { routes } from "@/shared/config/routes";
 import { getShop, getShopOpeningHours } from "@/entities/shop";
-import { getShopProducts } from "@/entities/product";
+import { getShopProducts, ProductCard } from "@/entities/product";
 import { getCities } from "@/entities/city";
 import { getCategories } from "@/entities/category";
-import { Badge } from "@/shared/ui/badge";
+import { getSessionClaims } from "@/entities/user";
+import { AddToCartButton } from "@/features/update-cart";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/ui/table";
+import { Table, TableBody, TableCell, TableRow } from "@/shared/ui/table";
 import { ShopOpenStatus } from "./shop-open-status";
 
 const days = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
-const euros = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
 
 export async function ShopDetails({ shopId }: { shopId: string }) {
     const shop = await getShop(shopId);
@@ -21,6 +24,7 @@ export async function ShopDetails({ shopId }: { shopId: string }) {
     const products = await getShopProducts(shopId);
     const cities = await getCities();
     const categories = await getCategories();
+    const canOrder = (await getSessionClaims())?.role === "CLIENT";
 
     const cityName = cities.find((city) => city.id === shop.address.cityId)?.name ?? "";
     const categoryNames = categories.filter((category) => shop.categoryIds.includes(category.id)).map((category) => category.name);
@@ -28,6 +32,10 @@ export async function ShopDetails({ shopId }: { shopId: string }) {
 
     return (
         <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-10">
+            <Link href={routes.shops} className="flex w-fit items-center gap-1 text-sm text-muted-foreground hover:underline">
+                <ArrowLeft className="size-4" />
+                Retour aux commerçants
+            </Link>
             <div className="flex flex-col gap-1">
                 <p className="text-[11px] font-semibold tracking-widest text-muted-foreground uppercase">
                     {categoryNames.join(" · ")}
@@ -88,42 +96,33 @@ export async function ShopDetails({ shopId }: { shopId: string }) {
                 </Card>
             </div>
 
-            <Card className="[--card-spacing:--spacing(6)]">
-                <CardHeader>
-                    <CardTitle className="text-lg">Produits en vente</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    {products.length === 0 ? (
-                        <p className="text-sm text-muted-foreground">Aucun produit en vente pour le moment.</p>
-                    ) : (
-                        <Table>
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead>Produit</TableHead>
-                                    <TableHead>Prix</TableHead>
-                                    <TableHead>Prix en points</TableHead>
-                                    <TableHead>Points gagnés</TableHead>
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {products.map((product) => (
-                                    <TableRow key={product.productId}>
-                                        <TableCell>
-                                            {product.name}
-                                            {product.quantity === 0 && (
-                                                <Badge variant="outline" className="ml-2">Rupture de stock</Badge>
-                                            )}
-                                        </TableCell>
-                                        <TableCell>{euros.format(product.price)}</TableCell>
-                                        <TableCell>{product.pointsPrice === null ? "-" : `${product.pointsPrice} pts`}</TableCell>
-                                        <TableCell>{product.earnedPoints > 0 ? `+${product.earnedPoints} pts` : "1 pt / €"}</TableCell>
-                                    </TableRow>
-                                ))}
-                            </TableBody>
-                        </Table>
-                    )}
-                </CardContent>
-            </Card>
+            <section aria-labelledby="products-title" className="flex flex-col gap-4">
+                <h2 id="products-title" className="font-heading text-lg font-medium">
+                    Produits en vente
+                </h2>
+                {products.length === 0 ? (
+                    <p className="text-sm text-muted-foreground">Aucun produit en vente pour le moment.</p>
+                ) : (
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                        {products.map((product) => (
+                            <ProductCard
+                                key={product.productId}
+                                product={product}
+                                action={
+                                    canOrder && (
+                                        <AddToCartButton
+                                            shopId={shopId}
+                                            productId={product.productId}
+                                            productName={product.name}
+                                            available={product.quantity > 0}
+                                        />
+                                    )
+                                }
+                            />
+                        ))}
+                    </div>
+                )}
+            </section>
         </div>
     );
 }
