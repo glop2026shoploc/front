@@ -10,6 +10,8 @@ export const routes = {
     admin: "/admin",
     adminSignIn: "/admin/signin",
     wallet: "/portefeuille",
+    myOrders: "/my-orders",
+    myOrder: (orderId: string) => `/my-orders/${encodeURIComponent(orderId)}`,
     adminProductPhotos: (shopId?: string) =>
         shopId ? `/admin/photos-produits?shopId=${encodeURIComponent(shopId)}` : "/admin/photos-produits",
 };
