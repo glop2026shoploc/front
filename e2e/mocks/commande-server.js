@@ -15,6 +15,12 @@ const products = {
 /** token → { shopId, items: { productId: quantity } } */
 const carts = new Map();
 
+// ---------- Portefeuille ----------
+
+const MAX_BALANCE = 200;
+/** token → solde */
+const balances = new Map();
+
 // ---------- Commandes passées ----------
 
 // Mêmes ids que e2e/page-objects/my-orders.page.ts
@@ -130,6 +136,16 @@ const server = http.createServer(async (req, res) => {
 
     if (!carts.has(token)) carts.set(token, { shopId: null, items: {} });
     const cart = carts.get(token);
+
+    const balance = balances.get(token) ?? 0;
+    if (req.url === "/api/commande/wallet" && req.method === "GET") return send(res, 200, { balance });
+
+    if (req.url === "/api/commande/wallet/recharge" && req.method === "POST") {
+        const { amount } = await readBody(req);
+        if (!(amount > 0) || balance + amount > MAX_BALANCE) return send(res, 400);
+        balances.set(token, balance + amount);
+        return send(res, 200, { balance: balance + amount });
+    }
 
     if (req.url === "/api/commande/cart" && req.method === "GET") return send(res, 200, toPayload(cart));
 
