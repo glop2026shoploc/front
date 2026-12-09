@@ -6,7 +6,8 @@ export interface ProfileProps {
 
 export async function Profile({ role }: ProfileProps) {
     const profile = await getProfile();
-    const activeRole: Role = profile.roles.find((r) => r === role) ?? profile.roles[0];
-
+    const isAllowed = (r?: string): r is Role =>
+        r === "CLIENT" || r === "MERCHANT" || (r === "ADMIN" && profile.roles.includes(r));
+    const activeRole: Role = isAllowed(role) ? role : profile.roles[0];
     return <ProfileCard profile={profile} role={activeRole} />;
 }

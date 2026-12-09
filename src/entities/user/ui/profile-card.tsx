@@ -1,7 +1,8 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
 import type { Role, UserProfile } from "../model/types";
 import { SegmentedLinks } from "@/shared/ui/segmented-links";
-import { MailIcon, Shield, ShieldIcon, StoreIcon, UserIcon } from "lucide-react";
+import Link from "next/link";
+import { MailIcon, ShieldIcon, StoreIcon, UserIcon } from "lucide-react";
 import { routes } from "@/shared/config/routes";
 import { Avatar, AvatarFallback, AvatarImage } from "@/shared/ui/avatar";
 import { Separator } from "@/shared/ui/separator";
@@ -9,9 +10,15 @@ import { ClientProfileCard } from "../client/ui/client-profile";
 import { MerchantProfileCard } from "../merchant/ui/merchant-profile";
 import { AdminProfileCard } from "../admin/ui/admin-profile";
 import { ReactNode } from "react";
+import { Button, buttonVariants } from "@/shared/ui/button";
+import { redirect } from "next/dist/server/api-utils";
 
 export interface ProfileProps {
     profile: UserProfile;
+    role: Role;
+}
+
+export interface AddRoleProfileProps {
     role: Role;
 }
 
@@ -21,11 +28,18 @@ export function ProfileCard({ profile,role }: ProfileProps) {
                             ["MERCHANT", { label: "Commerçant",     icon: <StoreIcon /> }],
                             ["ADMIN",    { label: "Administrateur", icon: <ShieldIcon /> }],
                         ]);
-    const tabs = profile.roles.map((r) => ({
+    const tabs = Array.from(map.keys())
+    .filter((r)=>               
+        r==="CLIENT" 
+    || r==="MERCHANT" 
+    || profile.roles.includes(r)
+    )
+    .map((r) => ({
         ...map.get(r)!,
         href: `${routes.profile}?role=${r}`,
         active: r === role,
     }));
+    
     return (
         <Card data-testid="profile-card">
             <CardHeader className="flex items-center gap-4">
@@ -52,10 +66,18 @@ export function ProfileCard({ profile,role }: ProfileProps) {
                             items={tabs}
                         />
                     </div>
-                    {role === "CLIENT" && profile.clientInfo && <ClientProfileCard clientInfo={profile.clientInfo}/>}
-                    {role === "MERCHANT" && profile.merchantInfo && <MerchantProfileCard merchantInfo={profile.merchantInfo}/>}
+                    {role === "CLIENT" && (profile.clientInfo ? <ClientProfileCard clientInfo={profile.clientInfo}/> : <RedirectAddRoleButton role={role}/>)}
+                    {role === "MERCHANT" && (profile.merchantInfo ? <MerchantProfileCard merchantInfo={profile.merchantInfo}/>:<RedirectAddRoleButton role={role}/>)}
                     {role === "ADMIN" && profile.adminInfo && <AdminProfileCard adminInfo={profile.adminInfo}/>}
             </CardContent>
         </Card>
     );
+}
+
+function RedirectAddRoleButton({role}:AddRoleProfileProps){
+    return <dl className="grid gap-2 sm:grid-cols-2">
+            <Link href={`${routes.signUp}?role=${role === "MERCHANT" ? "shopkeeper" : "client"}`} className={buttonVariants({ size: "sm" })}>
+                Ajouter un profile {role}
+            </Link>
+        </dl>
 }
