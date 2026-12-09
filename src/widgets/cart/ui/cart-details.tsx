@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { AlertTriangle, ShoppingCart } from "lucide-react";
 import { routes } from "@/shared/config/routes";
-import { getCart, type Cart, type CartItem } from "@/entities/cart";
+import {getCart, type Cart, type CartItem, cartPointsTotal} from "@/entities/cart";
 import { getShop } from "@/entities/shop";
 import { getShopProducts, ProductImage } from "@/entities/product";
 import { CartItemControls, ClearCartButton } from "@/features/update-cart";
@@ -11,6 +11,7 @@ import { formatLoyaltyPoints, loyaltyPointsFor } from "@/shared/lib/loyalty";
 import { buttonVariants } from "@/shared/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/shared/ui/table";
+import {CheckoutCartForm} from "@/features/checkout-cart";
 
 const euros = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
 
@@ -141,6 +142,8 @@ export async function CartDetails() {
                     </Table>
                 </CardContent>
             </Card>
+
+            <CheckoutCartForm total={cart.total} pointsTotal={cartPointsTotal(cart)} disabled={cart.hasUnavailableItems} />
 
             <div className="flex justify-between gap-3">
                 <ClearCartButton />
