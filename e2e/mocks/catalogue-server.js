@@ -121,6 +121,13 @@ const server = http.createServer((req, res) => {
         res.end(JSON.stringify(products));
         return;
     }
+    // Fiche d'un commerce de la liste : utilisée par « Mes commandes » pour afficher son nom
+    const listedShop = shops.find((candidate) => req.url === `/api/catalogue/shops/${candidate.shopId}`);
+    if (listedShop && req.method === "GET") {
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(JSON.stringify(listedShop));
+        return;
+    }
     // Comme catalogue : les routes admin et l'envoi des pièces demandent un token
     const needsToken = req.url.startsWith("/api/catalogue/shops/admin/") || req.url.endsWith("/documents");
     if (needsToken && !req.headers.authorization?.startsWith("Bearer ")) {
