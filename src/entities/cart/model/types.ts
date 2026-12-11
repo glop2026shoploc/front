@@ -1,4 +1,3 @@
-import {PaymentMode} from "@/shared/lib/payment-mode";
 
 export interface CartItem {
     productId: string;
