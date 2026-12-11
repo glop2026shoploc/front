@@ -39,7 +39,7 @@ export default defineConfig({
             env: {
                 CATALOGUE_API_URL: "http://localhost:4100/api/catalogue",
                 USERS_API_URL: "http://localhost:4101/api/users",
-                COMMANDE_API_URL: "http://localhost:4102",
+                COMMANDE_API_URL: "http://localhost:4102/api/commande",
             },
         },
     ],

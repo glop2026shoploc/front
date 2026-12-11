@@ -10,14 +10,14 @@ const categories = [
     { categoryId: "000003", name: "Librairie" },
 ];
 
-function shop(id, name, categoryId, number, road, latitude, longitude) {
+function shop(id, name, categoryId, number, road, latitude, longitude, status = "VALIDATED") {
     return {
         shopId: id,
         name,
         siret: "10000000000011",
         categoryIds: [categoryId],
         address: { addressId: id, road, number, complement: null, cityId: LILLE_ID, latitude, longitude },
-        status: "VALIDATED",
+        status,
     };
 }
 
@@ -25,6 +25,7 @@ const shops = [
     shop("401", "Au Bon Pain", "000002", "12", "rue de la République", 50.631, 3.061),
     shop("403", "Librairie des Tilleuls", "000003", "45", "avenue des Tilleuls", 50.638, 3.07),
     shop("404", "La Fournée du Moulin", "000002", "8", "rue du Moulin", null, null),
+    shop("405", "Shop en attente", "000002", "1", "rue des Tests", null, null, "WAITING"),
 ];
 
 const testShops = [
@@ -69,7 +70,9 @@ const server = http.createServer((req, res) => {
     if (url.pathname === "/api/catalogue/shops" && req.method === "GET") {
         const cityId = url.searchParams.get("cityId");
         res.writeHead(200, { "Content-Type": "application/json" });
-        res.end(JSON.stringify(shops.filter((candidate) => candidate.address.cityId === cityId)));
+        res.end(JSON.stringify(shops.filter((candidate) =>
+            candidate.address.cityId === cityId && candidate.status === "VALIDATED"
+        )));
         return;
     }
 
