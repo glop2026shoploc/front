@@ -7,23 +7,57 @@ import { paymentModeLabels, type PaymentMode } from "@/shared/lib/payment-mode";
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/shared/ui/card";
 import { checkoutCartAction } from "../model/checkout-cart-action";
+import Link from "next/link";
+import {routes} from "@/shared/config/routes";
 
 const euros = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
 
 interface CheckoutCartFormProps {
     total: number;
     pointsTotal: number | null;
+    walletBalance: number | null;
+    pointsBalance: number | null;
     disabled?: boolean;
 }
+function walletBlockedReason(total: number, walletBalance: number | null): string | null {
+    if (walletBalance === null) {
+        return "Le solde de votre portefeuille est indisponible pour le moment.";
+    }
+    if (walletBalance < total) {
+        return `Solde insuffisant : vous avez ${euros.format(walletBalance)} sur les ${euros.format(total)} nécessaires.`;
+    }
+    return null;
+}
 
-export function CheckoutCartForm({ total, pointsTotal, disabled = false }: CheckoutCartFormProps) {
-    const [paymentMode, setPaymentMode] = useState<PaymentMode>("WALLET");
+function pointsBlockedReason(pointsTotal: number | null, pointsBalance: number | null): string | null {
+    if (pointsTotal === null) {
+        return "Un article de votre panier ne peut pas être payé en points.";
+    }
+    if (pointsBalance === null) {
+        return "Votre solde de points est indisponible pour le moment.";
+    }
+    if (pointsBalance < pointsTotal) {
+        return `Solde insuffisant : vous avez ${pointsBalance} pts sur les ${pointsTotal} pts nécessaires.`;
+    }
+    return null;
+}
+
+export function CheckoutCartForm({ total, pointsTotal, walletBalance, pointsBalance, disabled = false }: CheckoutCartFormProps) {
+    const blockedReason: Record<PaymentMode, string | null> = {
+        WALLET: walletBlockedReason(total, walletBalance),
+        POINTS: pointsBlockedReason(pointsTotal, pointsBalance),
+    };
+    // Si le portefeuille ne suffit pas mais que les points oui, on propose directement les points
+    const [paymentMode, setPaymentMode] = useState<PaymentMode>(
+        blockedReason.WALLET !== null && blockedReason.POINTS === null ? "POINTS" : "WALLET"
+    );
     const [error, setError] = useState<string | null>(null);
     const [isPending, startTransition] = useTransition();
 
     const earnedPoints = loyaltyPointsFor(total);
-    const canPay = !disabled && !(paymentMode === "POINTS" && pointsTotal === null);
+    const canPay = !disabled && blockedReason[paymentMode] === null;
     const amount = paymentMode === "POINTS" ? `${pointsTotal} pts` : euros.format(total);
+    const canRecharge = walletBalance !== null && walletBalance < total;
 
     function pay() {
         setError(null);
@@ -47,7 +81,12 @@ export function CheckoutCartForm({ total, pointsTotal, disabled = false }: Check
                         selected={paymentMode === "WALLET"}
                         onSelect={setPaymentMode}
                         amount={euros.format(total)}
-                        hint={earnedPoints > 0 ? `Vous rapporte ${formatLoyaltyPoints(earnedPoints)}` : undefined}
+                        hint={
+                            blockedReason.WALLET ??
+                            `Solde : ${euros.format(walletBalance ?? 0)}.` +
+                            (earnedPoints > 0 ? ` Vous rapporte ${formatLoyaltyPoints(earnedPoints)}.` : "")
+                        }
+                        disabled={blockedReason.WALLET !== null}
                     />
                     <PaymentOption
                         mode="POINTS"
@@ -55,17 +94,21 @@ export function CheckoutCartForm({ total, pointsTotal, disabled = false }: Check
                         onSelect={setPaymentMode}
                         amount={pointsTotal === null ? "—" : `${pointsTotal} pts`}
                         hint={
-                            pointsTotal === null
-                                ? "Un article de votre panier ne peut pas être payé en points."
-                                : "Payée en points, cette commande ne rapporte pas de points."
+                            blockedReason.POINTS ??
+                            `Solde : ${pointsBalance} pts. Payée en points, cette commande ne rapporte pas de points.`
                         }
-                        disabled={pointsTotal === null}
+                        disabled={blockedReason.POINTS !== null}
                     />
                 </fieldset>
             </CardContent>
             <CardFooter className="flex flex-col items-stretch gap-2">
                 {disabled && (
                     <p className="text-sm text-muted-foreground">Retirez les articles indisponibles avant de payer.</p>
+                )}
+                {canRecharge && (
+                    <Link href={routes.wallet} className="text-sm text-primary underline-offset-4 hover:underline">
+                        Recharger mon portefeuille
+                    </Link>
                 )}
                 <Button type="button" disabled={!canPay || isPending} onClick={pay}>
                     {isPending ? "Paiement…" : `Payer ${amount}`}

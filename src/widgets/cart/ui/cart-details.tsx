@@ -1,17 +1,18 @@
 import Link from "next/link";
 import { AlertTriangle, ShoppingCart } from "lucide-react";
 import { routes } from "@/shared/config/routes";
-import {getCart, type Cart, type CartItem, cartPointsTotal} from "@/entities/cart";
+import {getCart, cartPointsTotal, type Cart, type CartItem, isPayableWithPoints} from "@/entities/cart";
 import { getShop } from "@/entities/shop";
 import { getShopProducts, ProductImage } from "@/entities/product";
+import { getWallet } from "@/entities/wallet";
+import { getMyLoyaltyAccount } from "@/entities/loyalty-account";
+import { CheckoutCartForm } from "@/features/checkout-cart";
 import { CartItemControls, ClearCartButton } from "@/features/update-cart";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/alert";
 import { Badge } from "@/shared/ui/badge";
-import { formatLoyaltyPoints, loyaltyPointsFor } from "@/shared/lib/loyalty";
 import { buttonVariants } from "@/shared/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/shared/ui/table";
-import {CheckoutCartForm} from "@/features/checkout-cart";
 
 const euros = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
 
@@ -47,9 +48,16 @@ export async function CartDetails() {
         );
     }
 
-    const shop = await getShop(cart.shopId).catch(() => null);
-    // Les photos viennent du catalogue : sans elles, le panier reste utilisable
-    const products = await getShopProducts(cart.shopId).catch(() => []);
+    const [shop, products, walletBalance, pointsBalance] = await Promise.all([
+        getShop(cart.shopId).catch(() => null),
+        getShopProducts(cart.shopId).catch(() => []),
+        getWallet()
+            .then((wallet) => wallet.balance)
+            .catch(() => null),
+        getMyLoyaltyAccount()
+            .then((account) => account?.pointsBalance ?? 0)
+            .catch(() => null),
+    ]);
     const imageUrls = new Map(products.map((product) => [product.productId, product.imageUrl]));
     const unavailableItems = cart.items.filter((item) => !item.available);
 
@@ -105,6 +113,12 @@ export async function CartDetails() {
                                                 {item.name}
                                                 {!item.available && <AvailabilityBadge item={item} />}
                                             </div>
+                                            <div className="flex flex-col items-start gap-1">
+                                                {!item.available && <AvailabilityBadge item={item} />}
+                                                {item.available && !isPayableWithPoints(item) && (
+                                                    <Badge className={"border-red-200 bg-red-50"} variant="outline">Non payable en points</Badge>
+                                                )}
+                                            </div>
                                         </div>
                                     </TableCell>
                                     <TableCell>{euros.format(item.unitPrice)}</TableCell>
@@ -131,19 +145,18 @@ export async function CartDetails() {
                                     {euros.format(cart.total)}
                                 </TableCell>
                             </TableRow>
-                            {loyaltyPointsFor(cart.total) > 0 && (
-                                <TableRow>
-                                    <TableCell colSpan={4} className="text-right text-xs font-normal text-muted-foreground">
-                                        Cette commande vous rapportera {formatLoyaltyPoints(loyaltyPointsFor(cart.total))}
-                                    </TableCell>
-                                </TableRow>
-                            )}
                         </TableFooter>
                     </Table>
                 </CardContent>
             </Card>
 
-            <CheckoutCartForm total={cart.total} pointsTotal={cartPointsTotal(cart)} disabled={cart.hasUnavailableItems} />
+            <CheckoutCartForm
+                total={cart.total}
+                pointsTotal={cartPointsTotal(cart)}
+                walletBalance={walletBalance}
+                pointsBalance={pointsBalance}
+                disabled={cart.hasUnavailableItems}
+            />
 
             <div className="flex justify-between gap-3">
                 <ClearCartButton />

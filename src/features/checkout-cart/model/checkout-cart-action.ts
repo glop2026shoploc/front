@@ -2,15 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { checkoutCart } from "@/entities/cart";
+import {checkoutCart, CheckoutResult} from "@/entities/cart";
 import { routes } from "@/shared/config/routes";
 import type { PaymentMode } from "@/shared/lib/payment-mode";
 
-export interface CheckoutError {
-    ok: false;
-    code?: string;
-    message: string;
-}
+export type CheckoutError = Extract<CheckoutResult, { ok: false }>;
 
 export async function checkoutCartAction(paymentMode: PaymentMode): Promise<CheckoutError> {
     // Une Server Action est un endpoint public : on ne fait pas confiance à la valeur reçue
