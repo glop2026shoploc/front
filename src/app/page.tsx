@@ -4,5 +4,5 @@ import { routes } from "@/shared/config/routes";
 
 export default async function Home() {
   const session = await getSessionClaims();
-  redirect(session?.role === "CLIENT" ? routes.shops : routes.signUp);
+  redirect(session?.role === "CLIENT" ? routes.shops : routes.signIn);
 }

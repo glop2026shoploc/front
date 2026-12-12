@@ -20,6 +20,12 @@ export interface ClientInfo{
     cityName: string;
 }
 
+export interface ClientWallet{
+    money: number;
+    points: number;
+}
+
+
 export interface AdminInfo{
     cityId: string;
     cityName: string;
