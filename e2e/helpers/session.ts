@@ -3,8 +3,8 @@ import type { Page } from "@playwright/test";
 export interface TestClaims {
     role: string;
     cityId?: string;
-    /** Identifiant de l'utilisateur, lu par les mocks des microservices. */
-    sub?: string;
+    /** Identifiant du client, lu par les mocks des microservices (claim `clientId` du vrai JWT). */
+    clientId?: string;
 }
 
 /** Pose un faux JWT : le front lit les claims sans vérifier la signature. */

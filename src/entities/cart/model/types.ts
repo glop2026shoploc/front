@@ -1,3 +1,4 @@
+
 export interface CartItem {
     productId: string;
     name: string;
@@ -29,8 +30,14 @@ export type CartErrorCode =
     | "CART_ITEM_NOT_FOUND"
     | "INVALID_REQUEST"
     | "CATALOGUE_UNAVAILABLE"
-    | "CONFLICT";
+    | "CONFLICT"
+    | "NOT_ENOUGH_POINTS"
+    | "NOT_ENOUGH_WALLET";
 
 export type CartResult =
     | { ok: true; cart: Cart }
+    | { ok: false; code?: CartErrorCode; message: string };
+
+export type CheckoutResult =
+    | { ok: true; orderId: string }
     | { ok: false; code?: CartErrorCode; message: string };

@@ -6,10 +6,12 @@ const port = Number(process.env.PORT ?? 4102);
 
 const SHOP_ID = "00000000-0000-0000-0000-00000000000c";
 const OTHER_SHOP_ID = "00000000-0000-0000-0000-0000000000ff";
+// points : prix en points de fidélité ; null = non payable en points
 const products = {
-    "00000000-0000-0000-0000-0000000000p1": { shopId: SHOP_ID, name: "Café allongé", price: 2.5, stock: 40 },
-    "00000000-0000-0000-0000-0000000000p2": { shopId: SHOP_ID, name: "Croissant", price: 1.2, stock: 0 },
-    "00000000-0000-0000-0000-0000000000p3": { shopId: OTHER_SHOP_ID, name: "Baguette", price: 1.1, stock: 10 },
+    "00000000-0000-0000-0000-0000000000p1": { shopId: SHOP_ID, name: "Café allongé", price: 2.5, points: 25, stock: 40 },
+    "00000000-0000-0000-0000-0000000000p2": { shopId: SHOP_ID, name: "Croissant", price: 1.2, points: null, stock: 0 },
+    "00000000-0000-0000-0000-0000000000p3": { shopId: OTHER_SHOP_ID, name: "Baguette", price: 1.1, points: null, stock: 10 },
+    "00000000-0000-0000-0000-0000000000p4": { shopId: SHOP_ID, name: "Cookie", price: 1.8, points: null, stock: 20 },
 };
 
 /** token → { shopId, items: { productId: quantity } } */
@@ -20,6 +22,10 @@ const carts = new Map();
 const MAX_BALANCE = 200;
 /** token → solde */
 const balances = new Map();
+
+/** token → commandes passées depuis le panier */
+const placedOrders = new Map();
+let nextPickupCode = 100000;
 
 // ---------- Commandes passées ----------
 
@@ -70,11 +76,11 @@ const orders = [
     }),
 ];
 
-/** Client identifié par le claim `sub` du JWT, comme dans le vrai service. */
+/** Client identifié par le claim `clientId` du JWT, comme dans le vrai service. */
 function clientIdFrom(req) {
     try {
         const token = req.headers.authorization.replace(/^Bearer /, "");
-        return JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString("utf8")).sub;
+        return JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString("utf8")).clientId;
     } catch {
         return undefined;
     }
@@ -103,7 +109,7 @@ function toPayload(cart) {
             name: product.name,
             quantity,
             unitPrice: product.price,
-            unitPoints: null,
+            unitPoints: product.points,
             lineTotal: product.price * quantity,
             available: product.stock >= quantity,
             availableQuantity: product.stock,
@@ -131,7 +137,7 @@ const server = http.createServer(async (req, res) => {
         const clientId = clientIdFrom(req);
         if (!clientId) return send(res, 401, { detail: "Token invalide." });
         if (clientId === CLIENT_EN_ERREUR) return send(res, 500, { detail: "Erreur interne." });
-        return send(res, 200, clientId === CLIENT_AVEC_COMMANDES ? orders : []);
+        return send(res, 200, clientId === CLIENT_AVEC_COMMANDES ? orders : placedOrders.get(token) ?? []);
     }
 
     const orderMatch = req.url.match(/^\/api\/commande\/orders\/([^/]+)$/);
@@ -162,6 +168,49 @@ const server = http.createServer(async (req, res) => {
     if (req.url === "/api/commande/cart" && req.method === "DELETE") {
         carts.delete(token);
         return send(res, 204);
+    }
+
+    if (req.url === "/api/commande/cart/checkout" && req.method === "POST") {
+        const { paymentMode } = await readBody(req);
+        const payload = toPayload(cart);
+        if (payload.items.length === 0) {
+            return send(res, 409, { code: "INVALID_REQUEST", message: "Votre panier est vide." });
+        }
+        if (payload.hasUnavailableItems) {
+            return send(res, 409, { code: "PRODUCT_UNAVAILABLE", message: "Un article de votre panier n'est plus disponible." });
+        }
+        if (paymentMode === "WALLET" && balance < payload.total) {
+            return send(res, 409, { code: "NOT_ENOUGH_WALLET", message: "Le solde de votre portefeuille est insuffisant." });
+        }
+        if (paymentMode === "POINTS" && payload.items.some((item) => item.unitPoints === null)) {
+            return send(res, 409, { code: "INVALID_REQUEST", message: "Un article de votre panier ne peut pas être payé en points." });
+        }
+        if (paymentMode === "WALLET") balances.set(token, balance - payload.total);
+
+        const pickupCode = String(nextPickupCode++);
+        const placed = {
+            orderId: `00000000-0000-0000-0000-000000${pickupCode}`,
+            shopId: cart.shopId,
+            status: "PAID",
+            pickupCode,
+            createdAt: new Date().toISOString(),
+            readyAt: null,
+            pickupDeadline: null,
+            collectedAt: null,
+            totalPrice: payload.total,
+            lines: payload.items.map((item) => ({
+                orderLineId: `${pickupCode}-${item.productId}`,
+                productId: item.productId,
+                productName: item.name,
+                quantity: item.quantity,
+                paymentMode,
+                unitPrice: item.unitPrice,
+                unitPoints: item.unitPoints,
+            })),
+        };
+        placedOrders.set(token, [...(placedOrders.get(token) ?? []), placed]);
+        carts.delete(token);
+        return send(res, 201, placed);
     }
 
     if (req.url === "/api/commande/cart/items" && req.method === "POST") {
