@@ -3,8 +3,9 @@ import { ShoppingCart } from "lucide-react";
 import { routes } from "@/shared/config/routes";
 import { siteConfig } from "@/shared/config/site";
 import { buttonVariants } from "@/shared/ui/button";
-import { getSession, getSessionClaims } from "@/entities/user";
+import { getProfile, getSession, getSessionClaims } from "@/entities/user";
 import { LogoutButton } from "@/features/logout";
+import { UserIcon } from "@/features/see-profile";
 import {Package} from "lucide-react";
 import { getCart, type Cart } from "@/entities/cart";
 
@@ -19,6 +20,7 @@ async function getCartSummary(): Promise<Cart | null> {
 export async function SiteHeader() {
     const isLoggedIn = !!(await getSession());
     const session = await getSessionClaims();
+    const profile = isLoggedIn ? await getProfile() : undefined;
     const cart = session?.role === "CLIENT" ? await getCartSummary() : null;
     return (
         <header className="border-b">
@@ -56,7 +58,12 @@ export async function SiteHeader() {
                         </Link>
                     )}
                     {
-                        isLoggedIn? (<LogoutButton />)
+                        isLoggedIn? (
+                        <>
+                        <UserIcon imageUrl={profile?.userImageUrl ?? null}/>
+                        <LogoutButton />
+                        </>
+                        )
                         :
                             
                         <>
