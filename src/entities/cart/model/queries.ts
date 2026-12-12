@@ -1,6 +1,7 @@
 import { apiConfig } from "@/shared/config/api";
 import { apiFetch } from "@/shared/api/fetch";
-import type { Cart, CartErrorCode, CartResult } from "./types";
+import type {Cart, CartErrorCode, CartResult, CheckoutResult} from "./types";
+import {PaymentMode} from "@/shared/lib/payment-mode";
 
 const cartUrl = `${apiConfig.commande}/cart`;
 
@@ -49,4 +50,13 @@ async function readCartError(response: Response): Promise<{ code?: CartErrorCode
         return { message: "Connectez-vous avec un compte client pour utiliser le panier." };
     }
     return { message: `Erreur lors de la mise à jour du panier (${response.status}).` };
+}
+
+export async function checkoutCart(paymentMode: PaymentMode): Promise<CheckoutResult> {
+    const response = await apiFetch(`${cartUrl}/checkout`, { method: "POST", body: { paymentMode } });
+    if (response.ok) {
+        const order: { orderId: string } = await response.json();
+        return { ok: true, orderId: order.orderId };
+    }
+    return { ok: false, ...(await readCartError(response)) };
 }
