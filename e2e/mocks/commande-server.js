@@ -140,6 +140,16 @@ const server = http.createServer(async (req, res) => {
         return send(res, 200, clientId === CLIENT_AVEC_COMMANDES ? orders : placedOrders.get(token) ?? []);
     }
 
+    const orderMatch = req.url.match(/^\/api\/commande\/orders\/([^/]+)$/);
+    if (orderMatch && req.method === "GET") {
+        const clientId = clientIdFrom(req);
+        if (!clientId) return send(res, 401, { detail: "Token invalide." });
+        if (clientId === CLIENT_EN_ERREUR) return send(res, 500, { detail: "Erreur interne." });
+        const found = clientId === CLIENT_AVEC_COMMANDES ? orders.find((o) => o.orderId === orderMatch[1]) : undefined;
+        if (!found) return send(res, 404, { detail: "Commande introuvable." });
+        return send(res, 200, found);
+    }
+
     if (!carts.has(token)) carts.set(token, { shopId: null, items: {} });
     const cart = carts.get(token);
 
