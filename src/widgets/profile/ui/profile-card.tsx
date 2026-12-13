@@ -1,16 +1,15 @@
-import { MailIcon } from "lucide-react";
 import type { LoyaltyAccount } from "@/entities/loyalty-account";
 import {
     AdminInfoList,
     ClientInfoList,
     MerchantInfoList,
+    UserIdentity,
     type Role,
     type UserProfile,
 } from "@/entities/user";
 import type { Wallet } from "@/entities/wallet";
 import { routes } from "@/shared/config/routes";
-import { Avatar, AvatarFallback, AvatarImage } from "@/shared/ui/avatar";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
+import { Card, CardContent, CardHeader } from "@/shared/ui/card";
 import { SegmentedLinks } from "@/shared/ui/segmented-links";
 import { Separator } from "@/shared/ui/separator";
 import { roleTabs } from "../config/roles";
@@ -38,20 +37,8 @@ export function ProfileCard({ profile, role, wallet, loyaltyAccount }: ProfileCa
 
     return (
         <Card data-testid="profile-card">
-            <CardHeader className="flex items-center gap-4">
-                <Avatar className="size-16">
-                    {profile.userImageUrl && <AvatarImage src={profile.userImageUrl} alt="" />}
-                    <AvatarFallback className="text-lg font-medium">
-                        {profile.firstName.charAt(0)}{profile.lastName.charAt(0)}
-                    </AvatarFallback>
-                </Avatar>
-                <div className="flex flex-col gap-1">
-                    <CardTitle className="text-xl">{profile.firstName} {profile.lastName}</CardTitle>
-                    <CardDescription className="flex items-center gap-1.5">
-                        <MailIcon aria-hidden className="size-4" />
-                        {profile.email}
-                    </CardDescription>
-                </div>
+            <CardHeader>
+                <UserIdentity profile={profile} />
             </CardHeader>
             <Separator />
             <CardContent className="flex flex-col gap-4">

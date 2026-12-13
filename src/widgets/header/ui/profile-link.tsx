@@ -3,11 +3,11 @@ import { User } from "lucide-react";
 import { routes } from "@/shared/config/routes";
 import { Avatar, AvatarFallback, AvatarImage } from "@/shared/ui/avatar";
 
-interface UserIconProps {
+interface ProfileLinkProps {
     imageUrl: string | null;
 }
 
-export function UserIcon({ imageUrl }: UserIconProps) {
+export function ProfileLink({ imageUrl }: ProfileLinkProps) {
     return (
         <Link href={routes.profile} aria-label="Mon profil" className="rounded-full">
             <Avatar>

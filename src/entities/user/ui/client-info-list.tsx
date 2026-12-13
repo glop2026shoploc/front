@@ -1,6 +1,6 @@
 import { MapPinIcon } from "lucide-react";
 import type { ClientInfo } from "../model/types";
-import { ProfileInfoRow } from "./profile-info-row";
+import { InfoRow } from "@/shared/ui/info-row";
 
 export interface ClientInfoListProps {
     clientInfo: ClientInfo;
@@ -9,7 +9,7 @@ export interface ClientInfoListProps {
 export function ClientInfoList({ clientInfo }: ClientInfoListProps) {
     return (
         <dl className="grid gap-2 sm:grid-cols-2">
-            <ProfileInfoRow icon={MapPinIcon} label="Ville rattachée" value={clientInfo.cityName} />
+            <InfoRow icon={MapPinIcon} label="Ville rattachée" value={clientInfo.cityName} />
         </dl>
     );
 }

@@ -1,6 +1,6 @@
 import { MapPinIcon } from "lucide-react";
 import type { AdminInfo } from "../model/types";
-import { ProfileInfoRow } from "./profile-info-row";
+import { InfoRow } from "@/shared/ui/info-row";
 
 export interface AdminInfoListProps {
     adminInfo: AdminInfo;
@@ -9,7 +9,7 @@ export interface AdminInfoListProps {
 export function AdminInfoList({ adminInfo }: AdminInfoListProps) {
     return (
         <dl className="grid gap-2 sm:grid-cols-2">
-            <ProfileInfoRow icon={MapPinIcon} label="Ville administrée" value={adminInfo.cityName} />
+            <InfoRow icon={MapPinIcon} label="Ville administrée" value={adminInfo.cityName} />
         </dl>
     );
 }

@@ -5,7 +5,7 @@ import { siteConfig } from "@/shared/config/site";
 import { buttonVariants } from "@/shared/ui/button";
 import { getProfile, getSession, getSessionClaims } from "@/entities/user";
 import { LogoutButton } from "@/features/logout";
-import { UserIcon } from "@/features/see-profile";
+import { ProfileLink } from "./profile-link";
 import {Package} from "lucide-react";
 import { getCart, type Cart } from "@/entities/cart";
 
@@ -60,7 +60,7 @@ export async function SiteHeader() {
                     {
                         isLoggedIn? (
                         <>
-                        <UserIcon imageUrl={profile?.userImageUrl ?? null}/>
+                        <ProfileLink imageUrl={profile?.userImageUrl ?? null}/>
                         <LogoutButton />
                         </>
                         )
