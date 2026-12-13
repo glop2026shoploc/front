@@ -19,7 +19,7 @@ export class OrderDetailsPage {
     }
 
     async loginAsClient(clientId: string) {
-        await loginAs(this.page, { role: "CLIENT", sub: clientId });
+        await loginAs(this.page, { role: "CLIENT", clientId });
     }
 
     async loginAsMerchant() {
