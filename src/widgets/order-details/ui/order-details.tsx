@@ -1,7 +1,8 @@
-import { orderStatusLabels, type Order, type OrderStatus } from "@/entities/order";
+import { getOrderQrCode, orderStatusLabels, type Order, type OrderStatus } from "@/entities/order";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/alert";
-import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/shared/ui/table";
+import { ShowQrCodeButton } from "@/features/show-order-qrcode";
 
 const steps: OrderStatus[] = ["PAID", "IN_PROGRESS", "READY", "COLLECTED"];
 
@@ -13,8 +14,10 @@ interface OrderDetailsProps {
     shopName: string;
 }
 
-export function OrderDetails({ order, shopName }: OrderDetailsProps) {
+export async function OrderDetails({ order, shopName }: OrderDetailsProps) {
     const currentStep = steps.indexOf(order.status);
+    const canBePickedUp = order.status !== "EXPIRED" && order.status !== "COLLECTED";
+    const qrCode = canBePickedUp ? await getOrderQrCode(order.orderId).catch(() => null) : null;
 
     return (
         <div className="flex flex-col gap-6">
@@ -26,7 +29,6 @@ export function OrderDetails({ order, shopName }: OrderDetailsProps) {
                     Commandée le {dateTime.format(new Date(order.createdAt))}
                 </p>
             </div>
-
             {order.status === "EXPIRED" ? (
                 <Alert variant="destructive">
                     <AlertTitle>Commande expirée</AlertTitle>
@@ -57,6 +59,20 @@ export function OrderDetails({ order, shopName }: OrderDetailsProps) {
                         Donnez le code {order.pickupCode} au commerçant avant le {dateTime.format(new Date(order.pickupDeadline))}.
                     </AlertDescription>
                 </Alert>
+            )}
+
+            {canBePickedUp && (
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Retrait de la commande</CardTitle>
+                        <CardDescription>
+                            Présentez ce QR code au commerçant ou donnez-lui le code #{order.pickupCode}.
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <ShowQrCodeButton qrCode={qrCode} />
+                    </CardContent>
+                </Card>
             )}
 
             <Card>
