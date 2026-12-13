@@ -2,12 +2,16 @@ import { MapPinIcon, WalletIcon } from "lucide-react";
 import type { ClientInfo } from "../../model/types";
 import { ProfileInfoRow } from "../../ui/profile-info-row";
 import { ClientWalletCard } from "../client-point";
+import { getMyLoyaltyAccount, LoyaltyAccount } from "@/entities/loyalty-account";
+import { Wallet } from "@/entities/wallet";
 
 export interface ClientProfileCardProps {
     clientInfo: ClientInfo;
+    loyaltyAccount: LoyaltyAccount|null;
+    wallet: Wallet|null;
 }
 
-export function ClientProfileCard({ clientInfo }: ClientProfileCardProps) {
+export function ClientProfileCard({ clientInfo, loyaltyAccount, wallet }: ClientProfileCardProps) {
     return (
         <div className="flex flex-col gap-6">
         <dl className="grid gap-2 sm:grid-cols-2">
@@ -24,7 +28,7 @@ export function ClientProfileCard({ clientInfo }: ClientProfileCardProps) {
           <div className="h-px flex-1 bg-border" />
         </div>
 
-        <ClientWalletCard wallet={{ points: 10, money: 50.25 }} />
+        <ClientWalletCard loyaltyAccount={loyaltyAccount} wallet={wallet} />
       </section>
     </div>
     

@@ -1,10 +1,14 @@
 import { Coins, LucideIcon, Wallet } from "lucide-react";
 import { ClientWallet } from "../model/types";
 import { ProfileInfoRow } from "../ui/profile-info-row";
+import { LoyaltyAccount } from "@/entities/loyalty-account";
+import { Wallet as WalletEntity} from "@/entities/wallet";
 
 
 export interface ClientWalletProp{
-    wallet:ClientWallet;
+    loyaltyAccount : LoyaltyAccount|null;
+    wallet: WalletEntity|null;
+
 }
 
 export interface WalletInfoProps{
@@ -13,11 +17,15 @@ export interface WalletInfoProps{
     value:string;
 }
 
-export function ClientWalletCard({wallet}:ClientWalletProp){
+export function ClientWalletCard({loyaltyAccount,wallet}:ClientWalletProp){
     return (
         <div className="flex w-full items-center gap-3 rounded-lg bg-muted/50 px-3 py-2.5">
-            <WalletInfo icon={Wallet} label="Montant dans le portefeuille" value={`${wallet.money.toPrecision(2)}€`} />
-            <WalletInfo icon={Coins} label="Points utilisable" value={`${wallet.points.toPrecision(2)} pt${wallet.points==0||'s'}`} />
+            <WalletInfo icon={Wallet} label="Montant dans le portefeuille" 
+            value={wallet ? `${wallet.balance.toFixed(2)}€`: "Récupération du portefeuille impossible."} />
+            <WalletInfo icon={Coins} label="Points utilisable" 
+            value={loyaltyAccount ? `${loyaltyAccount.pointsBalance}pt${loyaltyAccount.pointsBalance==0||'s'}`
+                : "Récupération du compte impossible."    
+        } />
         </div>
     );
 }

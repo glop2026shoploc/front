@@ -19,7 +19,6 @@ export interface ClientInfo{
     cityId: string;
     cityName: string;
 }
-
 export interface ClientWallet{
     money: number;
     points: number;

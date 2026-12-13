@@ -12,9 +12,13 @@ import { AdminProfileCard } from "../admin/ui/admin-profile";
 import { ReactNode } from "react";
 import { Button, buttonVariants } from "@/shared/ui/button";
 import { redirect } from "next/dist/server/api-utils";
+import { Wallet } from "@/entities/wallet";
+import { LoyaltyAccount } from "@/entities/loyalty-account";
 
 export interface ProfileProps {
     profile: UserProfile;
+    wallet: Wallet|null;
+    loyaltyAccount: LoyaltyAccount|null;
     role: Role;
 }
 
@@ -22,7 +26,7 @@ export interface AddRoleProfileProps {
     role: Role;
 }
 
-export function ProfileCard({ profile,role }: ProfileProps) {
+export function ProfileCard({ profile,role,loyaltyAccount,wallet }: ProfileProps) {
     const map: Map<Role, { label: string; icon: ReactNode }> = new Map<Role, { label: string; icon: ReactNode }>([
                             ["CLIENT",   { label: "Client",         icon: <UserIcon /> }],
                             ["MERCHANT", { label: "Commerçant",     icon: <StoreIcon /> }],
@@ -66,7 +70,10 @@ export function ProfileCard({ profile,role }: ProfileProps) {
                             items={tabs}
                         />
                     </div>
-                    {role === "CLIENT" && (profile.clientInfo ? <ClientProfileCard clientInfo={profile.clientInfo}/> : <RedirectAddRoleButton role={role}/>)}
+                    {role === "CLIENT" && (profile.clientInfo ? <ClientProfileCard clientInfo={profile.clientInfo}
+                        wallet={wallet}
+                        loyaltyAccount={loyaltyAccount}
+                    /> : <RedirectAddRoleButton role={role}/>)}
                     {role === "MERCHANT" && (profile.merchantInfo ? <MerchantProfileCard merchantInfo={profile.merchantInfo}/>:<RedirectAddRoleButton role={role}/>)}
                     {role === "ADMIN" && profile.adminInfo && <AdminProfileCard adminInfo={profile.adminInfo}/>}
             </CardContent>

@@ -3,7 +3,7 @@ import { apiFetch } from "@/shared/api/fetch";
 import type { LoyaltyAccount } from "./types";
 
 export async function getMyLoyaltyAccount(): Promise<LoyaltyAccount | null> {
-    const response = await apiFetch(`${apiConfig.fidelity}/account`);
+    const response = await apiFetch(`${apiConfig.fidelity}/loyalty-account/account`);
 
     if (response.status === 404) {
         return null;
