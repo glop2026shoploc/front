@@ -2,6 +2,7 @@ import { test, expect } from "../fixtures";
 import {
     CLIENT_150_POINTS,
     CLIENT_FIDELITY_EN_ERREUR,
+    CLIENT_VFP,
     USER_COMMERCANT_SANS_NUMERO,
     USER_MULTI_ROLES,
 } from "../page-objects/profile.page";
@@ -32,6 +33,38 @@ test.describe("profil client", () => {
         await expect(profilePage.info("Ville rattachée")).toHaveText("Lille");
         await expect(profilePage.info("Montant dans le portefeuille")).toHaveText("0.00€");
         await expect(profilePage.info("Points utilisables")).toHaveText("150 pts");
+    });
+
+    test("met en avant un client VFP avec un contour doré et un badge", async ({ profilePage }) => {
+        await profilePage.loginAsClient(CLIENT_VFP);
+        await profilePage.goto();
+
+        await expect(profilePage.avatar).toHaveAttribute("data-vfp", "true");
+        await expect(profilePage.vfpBadge).toBeVisible();
+    });
+
+    test("entoure aussi l'avatar du header pour un client VFP", async ({ profilePage }) => {
+        await profilePage.loginAsClient(CLIENT_VFP);
+        await profilePage.page.goto("/portefeuille");
+
+        await expect(profilePage.headerProfileLink).toHaveAccessibleName("Mon profil (client VFP)");
+        await expect(profilePage.headerProfileLink.locator("[data-vfp]")).toBeVisible();
+    });
+
+    test("n'entoure pas l'avatar du header pour un client non VFP", async ({ profilePage }) => {
+        await profilePage.loginAsClient(CLIENT_150_POINTS);
+        await profilePage.page.goto("/portefeuille");
+
+        await expect(profilePage.headerProfileLink).toHaveAccessibleName("Mon profil");
+        await expect(profilePage.headerProfileLink.locator("[data-vfp]")).toHaveCount(0);
+    });
+
+    test("n'affiche pas le statut VFP pour un client non VFP", async ({ profilePage }) => {
+        await profilePage.loginAsClient(CLIENT_150_POINTS);
+        await profilePage.goto();
+
+        await expect(profilePage.avatar).not.toHaveAttribute("data-vfp");
+        await expect(profilePage.vfpBadge).toHaveCount(0);
     });
 
     test("reste affiché quand le service fidélité est en erreur", async ({ profilePage }) => {

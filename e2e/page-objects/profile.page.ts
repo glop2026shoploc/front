@@ -8,14 +8,19 @@ export const USER_COMMERCANT_SANS_NUMERO = "00000000-0000-0000-0000-0000000000a2
 // Mêmes ids que e2e/mocks/fidelity-server.js
 export const CLIENT_150_POINTS = "00000000-0000-0000-0000-0000000000f1";
 export const CLIENT_FIDELITY_EN_ERREUR = "00000000-0000-0000-0000-0000000000f3";
+export const CLIENT_VFP = "00000000-0000-0000-0000-0000000000f4";
 
 export class ProfilePage {
     readonly card: Locator;
     readonly headerProfileLink: Locator;
     readonly roleTabs: Locator;
+    readonly avatar: Locator;
+    readonly vfpBadge: Locator;
 
     constructor(readonly page: Page) {
         this.card = page.getByTestId("profile-card");
+        this.avatar = this.card.getByTestId("user-avatar");
+        this.vfpBadge = this.card.getByText("VFP", { exact: true });
         this.headerProfileLink = page.getByRole("banner").getByRole("link", { name: "Mon profil" });
         this.roleTabs = page.getByRole("navigation", { name: "Choix du profil" });
     }
