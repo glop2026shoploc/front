@@ -38,7 +38,7 @@ export function ProfileCard({ profile, role, wallet, loyaltyAccount }: ProfileCa
     return (
         <Card data-testid="profile-card">
             <CardHeader>
-                <UserIdentity profile={profile} />
+                <UserIdentity profile={profile} isVFP={!!profile.clientInfo && !!loyaltyAccount?.VFP} />
             </CardHeader>
             <Separator />
             <CardContent className="flex flex-col gap-4">
