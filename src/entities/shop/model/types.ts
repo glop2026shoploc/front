@@ -4,7 +4,6 @@ export interface ShopAddress {
     number: string | null;
     complement: string | null;
     cityId: string;
-    city: string | null;
     /** Position du commerce ; null tant qu'il n'est pas géolocalisé. */
     latitude: number | null;
     longitude: number | null;

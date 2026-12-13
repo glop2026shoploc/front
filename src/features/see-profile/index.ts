@@ -1,1 +1,1 @@
-export * from "./ui/userIcon";
+export * from "./ui/user-icon";
