@@ -1,7 +1,7 @@
 import { Coins, Wallet as WalletLucideIcon, WalletIcon } from "lucide-react";
 import type { LoyaltyAccount } from "@/entities/loyalty-account";
 import type { Wallet } from "@/entities/wallet";
-import { WalletStat } from "./wallet-stat";
+import { Stat } from "@/shared/ui/stat";
 
 export interface ClientWalletProps {
     wallet: Wallet | null;
@@ -22,12 +22,12 @@ export function ClientWallet({ wallet, loyaltyAccount }: ClientWalletProps) {
                 <div className="h-px flex-1 bg-border" />
             </div>
             <dl className="flex w-full items-center gap-3 rounded-lg bg-muted/50 px-3 py-2.5">
-                <WalletStat
+                <Stat
                     icon={WalletLucideIcon}
                     label="Montant dans le portefeuille"
                     value={wallet ? `${wallet.balance.toFixed(2)}€` : "Récupération du portefeuille impossible."}
                 />
-                <WalletStat
+                <Stat
                     icon={Coins}
                     label="Points utilisables"
                     value={points !== undefined ? `${points} pt${points > 1 ? "s" : ""}` : "Récupération du compte impossible."}
