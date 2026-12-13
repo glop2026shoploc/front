@@ -2,6 +2,10 @@ import { test, expect } from "../fixtures";
 
 const SHOP_ID = "00000000-0000-0000-0000-00000000000c";
 
+test.beforeEach(async ({ shopDetailsPage }) => {
+    await shopDetailsPage.loginAsClient();
+});
+
 test("affiche la fiche d'un commerce validé", async ({ shopDetailsPage }) => {
     await shopDetailsPage.goto(SHOP_ID);
 

@@ -17,6 +17,14 @@ export class AdminShopsPage {
 
     async signIn(email: string, password: string) {
         await this.page.goto("/admin/signin");
+        // Champs contrôlés : remplis avant l'hydratation React, ils sont remis à vide (WebKit, plus lent)
+        await this.page.getByRole("button", { name: "Se connecter" }).evaluate((button) =>
+            new Promise<void>((resolve) => {
+                const check = () =>
+                    Object.keys(button).some((key) => key.startsWith("__reactProps")) ? resolve() : setTimeout(check, 50);
+                check();
+            })
+        );
         await this.page.getByLabel("Adresse e-mail").fill(email);
         await this.page.getByLabel("Mot de passe", { exact: true }).fill(password);
         await this.page.getByRole("button", { name: "Se connecter" }).click();

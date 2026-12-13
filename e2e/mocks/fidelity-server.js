@@ -2,7 +2,7 @@ const http = require("node:http");
 
 const port = Number(process.env.PORT ?? 4103);
 
-// Mêmes ids que e2e/page-objects/cart.page.ts
+// Mêmes ids que e2e/page-objects/cart.page.ts et profile.page.ts
 const CLIENT_150_POINTS = "00000000-0000-0000-0000-0000000000f1";
 const CLIENT_FIDELITY_EN_ERREUR = "00000000-0000-0000-0000-0000000000f3";
 
@@ -28,7 +28,7 @@ const server = http.createServer((req, res) => {
     if (req.url === "/") return send(res, 200, { status: "ok" });
     if (!req.headers.authorization) return send(res, 401);
 
-    if (req.url === "/api/fidelity/account" && req.method === "GET") {
+    if (req.url === "/api/fidelity/loyalty-account/account" && req.method === "GET") {
         const clientId = clientIdFrom(req);
         if (!clientId) return send(res, 403);
         if (clientId === CLIENT_FIDELITY_EN_ERREUR) return send(res, 500);
