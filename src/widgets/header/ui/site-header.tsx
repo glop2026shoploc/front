@@ -3,10 +3,12 @@ import { ShoppingCart } from "lucide-react";
 import { routes } from "@/shared/config/routes";
 import { siteConfig } from "@/shared/config/site";
 import { buttonVariants } from "@/shared/ui/button";
-import { getSession, getSessionClaims } from "@/entities/user";
+import { getProfile, getSession, getSessionClaims } from "@/entities/user";
 import { LogoutButton } from "@/features/logout";
+import { ProfileLink } from "./profile-link";
 import {Package} from "lucide-react";
 import { getCart, type Cart } from "@/entities/cart";
+import { getMyLoyaltyAccount } from "@/entities/loyalty-account";
 
 async function getCartSummary(): Promise<Cart | null> {
     try {
@@ -19,7 +21,12 @@ async function getCartSummary(): Promise<Cart | null> {
 export async function SiteHeader() {
     const isLoggedIn = !!(await getSession());
     const session = await getSessionClaims();
-    const cart = session?.role === "CLIENT" ? await getCartSummary() : null;
+    const isClient = session?.role === "CLIENT";
+    const [profile, cart, loyaltyAccount] = await Promise.all([
+        isLoggedIn ? getProfile() : undefined,
+        isClient ? getCartSummary() : null,
+        isClient ? getMyLoyaltyAccount().catch(() => null) : null,
+    ]);
     return (
         <header className="border-b">
             <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-2 px-4 sm:gap-4">
@@ -56,7 +63,12 @@ export async function SiteHeader() {
                         </Link>
                     )}
                     {
-                        isLoggedIn? (<LogoutButton />)
+                        isLoggedIn? (
+                        <>
+                        <ProfileLink imageUrl={profile?.userImageUrl ?? null} isVFP={!!loyaltyAccount?.VFP} />
+                        <LogoutButton />
+                        </>
+                        )
                         :
                             
                         <>

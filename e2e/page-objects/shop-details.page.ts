@@ -3,6 +3,14 @@ import type { Page } from "@playwright/test";
 export class ShopDetailsPage {
     constructor(private readonly page: Page) {}
 
+    /** La fiche commerçant exige une session : simule un client connecté. */
+    async loginAsClient() {
+        const payload = Buffer.from(JSON.stringify({ role: "CLIENT" })).toString("base64url");
+        await this.page.context().addCookies([
+            { name: "token", value: `header.${payload}.signature`, url: "http://localhost:3000" },
+        ]);
+    }
+
     async goto(shopId: string) {
         await this.page.goto(`/commercants/${shopId}`);
     }

@@ -64,6 +64,8 @@ test("propose de vider le panier quand il contient les articles d'un autre comme
     await expect(page.getByText("Votre panier contient déjà des articles d'un autre commerçant", { exact: false })).toBeVisible();
 
     await page.getByRole("button", { name: "Vider mon panier et ajouter" }).click();
+    // Attendre la fin de la Server Action avant de naviguer, sinon elle est interrompue
+    await expect(page.getByRole("link", { name: "Voir mon panier" })).toBeVisible();
     await cartPage.goto();
     await expect(cartPage.items()).toHaveCount(1);
     await expect(cartPage.item("Café allongé")).toBeVisible();

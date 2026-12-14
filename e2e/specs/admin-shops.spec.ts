@@ -18,7 +18,8 @@ test("renvoie vers la connexion administrateur quand personne n'est connecté", 
 test("connecte l'administrateur et ouvre la page de validation", async ({ adminShopsPage }) => {
     await adminShopsPage.signIn("admin@test.fr", "Motdepasse1!");
 
-    await expect(adminShopsPage.page).toHaveURL(/\/admin$/);
+    // L'action serveur + la compilation de /admin par next dev peuvent dépasser 5 s (vu sur Firefox)
+    await expect(adminShopsPage.page).toHaveURL(/\/admin$/, { timeout: 15_000 });
     await expect(adminShopsPage.shopCard("Boulangerie Dupont")).toBeVisible();
 });
 
