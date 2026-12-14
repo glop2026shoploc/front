@@ -25,3 +25,10 @@ export async function getOrder(orderId: string): Promise<Order | null> {
 
     return response.json();
 }
+
+export async function getOrderQrCode(orderId: string): Promise<string | null> {
+    const response = await apiFetch(`${apiConfig.commande}/orders/${encodeURIComponent(orderId)}/qrcode`);
+    if (!response.ok) return null;
+    const base64 = Buffer.from(await response.arrayBuffer()).toString("base64");
+    return `data:image/png;base64,${base64}`;
+}
