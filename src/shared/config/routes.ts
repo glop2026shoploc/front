@@ -5,6 +5,7 @@ export const routes = {
     shops: "/commercants",
     shop: (shopId: string) => `/commercants/${encodeURIComponent(shopId)}`,
     cart: "/panier",
+    profile: "/profile",
     terms: "/confidentialite",
     privacyPolicy: "/politique-confidentialite",
     admin: "/admin",

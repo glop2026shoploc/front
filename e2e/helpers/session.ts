@@ -5,6 +5,8 @@ export interface TestClaims {
     cityId?: string;
     /** Identifiant du client, lu par les mocks des microservices (claim `clientId` du vrai JWT). */
     clientId?: string;
+    /** Identifiant de l'utilisateur, lu par le mock users pour choisir le profil renvoyé. */
+    userId?: string;
 }
 
 /** Pose un faux JWT : le front lit les claims sans vérifier la signature. */

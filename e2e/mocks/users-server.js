@@ -11,6 +11,57 @@ const cities = [
     { id: "00000000-0000-0000-0000-000000000102", name: "Lille" },
 ];
 
+// Mêmes ids que e2e/page-objects/profile.page.ts
+const USER_MULTI_ROLES = "00000000-0000-0000-0000-0000000000a1";
+const USER_COMMERCANT_SANS_NUMERO = "00000000-0000-0000-0000-0000000000a2";
+
+const clientInfo = { cityId: ID, cityName: "Lille" };
+const merchantInfo = {
+    shopId: ID,
+    employeeRole: "OWNER",
+    addressPayload: { road: "rue Nationale", number: "12", city: "Lille" },
+};
+const adminInfo = { cityId: ID, cityName: "Ville Imaginaire" };
+
+/** userId → profil complet ; sinon le profil est déduit du rôle du token. */
+const profiles = new Map([
+    [USER_MULTI_ROLES, { roles: ["CLIENT", "MERCHANT", "ADMIN"], clientInfo, merchantInfo, adminInfo }],
+    [USER_COMMERCANT_SANS_NUMERO, {
+        roles: ["MERCHANT"],
+        merchantInfo: { ...merchantInfo, addressPayload: { road: "place du Théâtre", number: null, city: "Lille" } },
+    }],
+]);
+
+function claimsFrom(req) {
+    try {
+        const token = req.headers.authorization.replace(/^Bearer /, "");
+        return JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString("utf8"));
+    } catch {
+        return undefined;
+    }
+}
+
+function profileFor(claims) {
+    const role = claims.role ?? "CLIENT";
+    const specific = profiles.get(claims.userId) ?? {
+        roles: [role],
+        clientInfo: role === "CLIENT" ? clientInfo : null,
+        merchantInfo: role === "MERCHANT" ? merchantInfo : null,
+        adminInfo: role === "ADMIN" ? adminInfo : null,
+    };
+    return {
+        userId: claims.userId ?? ID,
+        userImageUrl: null,
+        email: "julie.martin@example.com",
+        firstName: "Julie",
+        lastName: "Martin",
+        clientInfo: null,
+        merchantInfo: null,
+        adminInfo: null,
+        ...specific,
+    };
+}
+
 function sendJson(res, status, payload) {
     res.writeHead(status, { "Content-Type": "application/json" });
     res.end(JSON.stringify(payload));
@@ -65,6 +116,12 @@ const server = http.createServer(async (req, res) => {
         }
         const payload = Buffer.from(JSON.stringify({ role: "ADMIN" })).toString("base64url");
         return sendJson(res, 200, { type: "Bearer", token: `header.${payload}.signature` });
+    }
+
+    if (req.url === "/api/users/profile/me" && req.method === "GET") {
+        const claims = claimsFrom(req);
+        if (!claims) return sendJson(res, 401, { detail: "Token invalide." });
+        return sendJson(res, 200, profileFor(claims));
     }
 
     sendJson(res, 404, { detail: "Not found" });
