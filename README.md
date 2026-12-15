@@ -16,6 +16,26 @@ npm run dev
 
 L'app est disponible sur http://localhost:3000.
 
+### Appels aux API
+
+Les appels aux microservices partent du **serveur Next.js** (`apiFetch` dans `src/shared/api`), qui ajoute le JWT lu dans le cookie `token`. Les URL viennent de `src/shared/config/api.ts` :
+
+| Variable | Par défaut (dev) | Dans Docker (glop-infra) |
+|---|---|---|
+| `USERS_API_URL` | `http://localhost:8081/api/users` | `http://users-api:8080/api/users` |
+| `FIDELITY_API_URL` | `http://localhost:8082/api/fidelity` | `http://fidelity-api:8080/api/fidelity` |
+| `STATISTIQUES_API_URL` | `http://localhost:8083` | `http://statistiques-api:8080` |
+| `COMMANDE_API_URL` | `http://localhost:8084/api/commande` | `http://commande-api:8080/api/commande` |
+| `CATALOGUE_API_URL` | `http://localhost:8085/api/catalogue` | `http://catalogue-api:8080/api/catalogue` |
+
+Chaque URL contient le `context-path` du service (`/api/<service>`), sauf `statistiques` qui n'en a pas encore.
+
+Deux appels partent directement du **navigateur** :
+- les **photos des produits** : l'URL (`imageUrl`) est fournie par le catalogue et passe par la gateway (`/api/catalogue/images/{id}`) ;
+- l'**autocomplétion d'adresse** : API Géoplateforme de l'IGN (`src/shared/api/geoplateforme.ts`), gratuite et sans clé.
+
+Pour un parcours identique au serveur, lancer l'ensemble avec glop-infra et ouvrir http://localhost:8080 (gateway) plutôt que http://localhost:3000.
+
 Autres commandes utiles :
 
 ```bash
@@ -95,7 +115,7 @@ src/
 │   ├── recherche-commercant/      # filtrer/chercher un commerçant par catégorie, distance...
 │   ├── calcul-itineraire/         # itinéraire le plus court vers un commerçant
 │   ├── gestion-panier/            # ajouter/retirer un article du panier
-│   ├── paiement/                  # payer par CB, points ou QR-code portefeuille
+│   ├── paiement/                  # payer avec le porte-monnaie ou en points
 │   └── gestion-stock/             # mise à jour des stocks par le commerçant
 ├── widgets/
 │   ├── fiche-commercant/          # nom, horaires, produits, programme fidélité
