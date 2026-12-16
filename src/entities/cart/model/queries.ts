@@ -55,8 +55,8 @@ async function readCartError(response: Response): Promise<{ code?: CartErrorCode
 export async function checkoutCart(paymentMode: PaymentMode): Promise<CheckoutResult> {
     const response = await apiFetch(`${cartUrl}/checkout`, { method: "POST", body: { paymentMode } });
     if (response.ok) {
-        const order: { orderId: string } = await response.json();
-        return { ok: true, orderId: order.orderId };
+        const order: { orderId: string; earnedPoints?: number } = await response.json();
+        return { ok: true, orderId: order.orderId, earnedPoints: order.earnedPoints ?? 0 };
     }
     return { ok: false, ...(await readCartError(response)) };
 }

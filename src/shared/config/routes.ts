@@ -15,4 +15,5 @@ export const routes = {
     myOrder: (orderId: string) => `/my-orders/${encodeURIComponent(orderId)}`,
     adminProductPhotos: (shopId?: string) =>
         shopId ? `/admin/photos-produits?shopId=${encodeURIComponent(shopId)}` : "/admin/photos-produits",
+    myOrdersAfterPayment: (earnedPoints: number) => `/my-orders?paiement=ok&points=${encodeURIComponent(earnedPoints)}`,
 };

@@ -210,7 +210,9 @@ const server = http.createServer(async (req, res) => {
         };
         placedOrders.set(token, [...(placedOrders.get(token) ?? []), placed]);
         carts.delete(token);
-        return send(res, 201, placed);
+        // Comme le service commande : 1 point par euro entier payé avec le portefeuille, rien en points
+        const earnedPoints = paymentMode === "WALLET" ? Math.floor(payload.total) : 0;
+        return send(res, 201, { ...placed, earnedPoints });
     }
 
     if (req.url === "/api/commande/cart/items" && req.method === "POST") {

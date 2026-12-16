@@ -39,5 +39,5 @@ export type CartResult =
     | { ok: false; code?: CartErrorCode; message: string };
 
 export type CheckoutResult =
-    | { ok: true; orderId: string }
+    | { ok: true; orderId: string; earnedPoints: number }
     | { ok: false; code?: CartErrorCode; message: string };

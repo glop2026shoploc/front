@@ -21,5 +21,5 @@ export async function checkoutCartAction(paymentMode: PaymentMode): Promise<Chec
 
     // Le panier est vidé : l'en-tête (compteur du panier) doit être re-rendu
     revalidatePath("/", "layout");
-    redirect(routes.myOrders);
+    redirect(routes.myOrdersAfterPayment(result.earnedPoints));
 }
