@@ -1,12 +1,17 @@
 import { getSessionClaims } from "@/entities/user";
 import { routes } from "@/shared/config/routes";
+import { formatLoyaltyPoints } from "@/shared/lib/loyalty";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/alert";
 import { redirect } from "next/navigation";
 import {getMyOrders, Order} from "@/entities/order";
 import {getShop, Shop} from "@/entities/shop";
 import {OrderList} from "@/widgets/order-list";
 
-export default async function MyOrders() {
+interface MyOrdersPageProps {
+    searchParams: Promise<{ paiement?: string; points?: string }>;
+}
+
+export default async function MyOrders({ searchParams }: MyOrdersPageProps) {
     const session = await getSessionClaims();
     if (!session) {
         redirect(routes.signIn);
@@ -47,6 +52,10 @@ export default async function MyOrders() {
         )
     }
 
+    // Après un paiement, le checkout redirige vers /my-orders?paiement=ok&points=N
+    const { paiement, points } = await searchParams;
+    const earnedPoints = Number.parseInt(points ?? "", 10);
+
     const shopIds = [...new Set(orders.map((order) => order.shopId))];
     const shops = await Promise.all(shopIds.map((shopId) => getShop(shopId).catch(() => null)));
     const shopNameById = new Map(
@@ -55,6 +64,9 @@ export default async function MyOrders() {
 
     return (
         <Layout>
+            {paiement === "ok" && (
+                <PaymentConfirmation earnedPoints={Number.isNaN(earnedPoints) ? 0 : earnedPoints} />
+            )}
             <OrderList
                 orders={orders.map((order) => ({
                     order,
@@ -74,5 +86,19 @@ function Layout({ children }: { children: React.ReactNode }) {
             </div>
             {children}
         </div>
+    );
+}
+
+/** Bandeau affiché juste après le paiement du panier. */
+function PaymentConfirmation({ earnedPoints }: { earnedPoints: number }) {
+    return (
+        <Alert data-testid="payment-confirmation">
+            <AlertTitle>Paiement effectué</AlertTitle>
+            <AlertDescription>
+                {earnedPoints > 0
+                    ? `Vous avez gagné ${formatLoyaltyPoints(earnedPoints)}.`
+                    : "Votre commande a bien été enregistrée."}
+            </AlertDescription>
+        </Alert>
     );
 }
