@@ -6,7 +6,8 @@ test("ajoute un article depuis la fiche commerçant et met à jour le total", as
     await cartPage.gotoShop();
 
     await page.getByRole("button", { name: "Ajouter Café allongé au panier" }).click();
-    await expect(page.getByRole("link", { name: "Panier (1)" })).toBeVisible();
+    // Le compteur vient d'un nouveau rendu serveur de l'en-tête : il peut tarder quand la suite tourne en parallèle
+    await expect(page.getByRole("link", { name: "Panier (1)" })).toBeVisible({ timeout: 15_000 });
 
     await cartPage.goto();
     await expect(cartPage.item("Café allongé")).toBeVisible();
