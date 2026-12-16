@@ -34,7 +34,8 @@ test("paie avec le portefeuille et retrouve la commande dans Mes commandes", asy
 
     await cartPage.pay();
 
-    await expect(page).toHaveURL(/\/my-orders$/);
+    await expect(page).toHaveURL(/\/my-orders\?paiement=ok&points=5$/);
+    await expect(page.getByTestId("payment-confirmation")).toContainText("Vous avez gagné 5 points de fidélité.");
     await expect(page.getByTestId("order-list-item").filter({ hasText: "Café du Marché" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Panier", exact: true })).toBeVisible();
     expect(await cartPage.lastOrderPaymentModesThroughApi()).toEqual(["WALLET"]);
@@ -51,7 +52,8 @@ test("paie avec les points de fidélité sans toucher au portefeuille", async ({
     await expect(cartPage.payButton).toHaveText("Payer 50 pts");
     await cartPage.pay();
 
-    await expect(page).toHaveURL(/\/my-orders$/);
+    await expect(page).toHaveURL(/\/my-orders\?paiement=ok&points=0$/);
+    await expect(page.getByTestId("payment-confirmation")).toContainText("Votre commande a bien été enregistrée.");
     expect(await cartPage.lastOrderPaymentModesThroughApi()).toEqual(["POINTS"]);
     expect(await cartPage.walletBalanceThroughApi()).toBe(20);
 });
