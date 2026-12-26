@@ -62,9 +62,9 @@ export function AddShopkeeperForm({ cities, categories }: ShopkeeperOptionsProps
 
 
             <div className="flex flex-col gap-1.5">
-                <Label htmlFor="raisonSociale">Raison sociale</Label>
+                <Label htmlFor="companyName">Raison sociale</Label>
                 <Input
-                    id="raisonSociale"
+                    id="companyName"
                     placeholder="MonCommercant"
                     value={form.companyName}
                     onChange={(e) => setForm((prev) => ({ ...prev, companyName: e.target.value }))}
@@ -105,13 +105,13 @@ export function AddShopkeeperForm({ cities, categories }: ShopkeeperOptionsProps
             </div>
 
             <div className="flex flex-col gap-1.5">
-                <Label htmlFor="categorie">Catégorie</Label>
+                <Label htmlFor="category">Catégorie</Label>
                 <Select
                     items={categories.map((category) => ({ label: category.name, value: category.id }))}
                     value={form.categoryId || null}
                     onValueChange={(value) => setForm((prev) => ({ ...prev, categoryId: value ?? "" }))}
                 >
-                    <SelectTrigger id="categorie">
+                    <SelectTrigger id="category">
                         <SelectValue placeholder="Choisir une catégorie" />
                     </SelectTrigger>
                     <SelectContent>

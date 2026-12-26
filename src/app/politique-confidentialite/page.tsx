@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export default function PolitiqueConfidentialitePage() {
+export default function PrivacyPolicyPage() {
   return (
     <main className="mx-auto max-w-3xl px-4 py-12">
       <h1 className="mb-6 text-3xl font-bold">Politique de confidentialité</h1>

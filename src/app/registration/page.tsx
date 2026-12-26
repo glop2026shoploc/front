@@ -7,11 +7,11 @@ export const metadata: Metadata = {
   title: `Créer un compte - ${siteConfig.name}`,
 };
 
-interface InscriptionPageProps {
+interface RegistrationPageProps {
   searchParams: Promise<{ role?: string}>;
 }
 
-export default async function InscriptionPage({ searchParams }: InscriptionPageProps) {
+export default async function RegistrationPage({ searchParams }: RegistrationPageProps) {
   const { role } = await searchParams;
 
   return <AccountRegistration role={role === "shopkeeper" ? "shopkeeper" : "client"} connected={!!(await getSession())} />;
