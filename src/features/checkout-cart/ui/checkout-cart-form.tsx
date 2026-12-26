@@ -9,8 +9,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/shared/u
 import { checkoutCartAction } from "../model/checkout-cart-action";
 import Link from "next/link";
 import {routes} from "@/shared/config/routes";
-
-const euros = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
+import {formatEuros} from "@/shared/lib/format";
 
 interface CheckoutCartFormProps {
     total: number;
@@ -24,7 +23,7 @@ function walletBlockedReason(total: number, walletBalance: number | null): strin
         return "Le solde de votre portefeuille est indisponible pour le moment.";
     }
     if (walletBalance < total) {
-        return `Solde insuffisant : vous avez ${euros.format(walletBalance)} sur les ${euros.format(total)} nécessaires.`;
+        return `Solde insuffisant : vous avez ${formatEuros(walletBalance)} sur les ${formatEuros(total)} nécessaires.`;
     }
     return null;
 }
@@ -56,7 +55,7 @@ export function CheckoutCartForm({ total, pointsTotal, walletBalance, pointsBala
 
     const earnedPoints = loyaltyPointsFor(total);
     const canPay = !disabled && blockedReason[paymentMode] === null;
-    const amount = paymentMode === "POINTS" ? `${pointsTotal} pts` : euros.format(total);
+    const amount = paymentMode === "POINTS" ? `${pointsTotal} pts` : formatEuros(total);
     const canRecharge = walletBalance !== null && walletBalance < total;
 
     function pay() {
@@ -80,10 +79,10 @@ export function CheckoutCartForm({ total, pointsTotal, walletBalance, pointsBala
                         mode="WALLET"
                         selected={paymentMode === "WALLET"}
                         onSelect={setPaymentMode}
-                        amount={euros.format(total)}
+                        amount={formatEuros(total)}
                         hint={
                             blockedReason.WALLET ??
-                            `Solde : ${euros.format(walletBalance ?? 0)}.` +
+                            `Solde : ${formatEuros(walletBalance ?? 0)}.` +
                             (earnedPoints > 0 ? ` Vous rapporte ${formatLoyaltyPoints(earnedPoints)}.` : "")
                         }
                         disabled={blockedReason.WALLET !== null}
