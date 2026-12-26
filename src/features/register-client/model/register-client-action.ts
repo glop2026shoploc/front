@@ -1,38 +1,26 @@
 "use server";
+
 import { registerClient, type ClientRegistration } from "@/entities/client";
-import {isStrongPassword, isValidEmail, validationMessages} from "@/shared/lib/validations";
+import { failure, failureFromError, type ActionResult } from "@/shared/lib/action-result";
+import { accountError, validationMessages } from "@/shared/lib/validations";
 
-export type RegisterClientResult =
-    | { success: true }
-    | { success: false; message: string };
-
-export async function registerClientRegistration(client: ClientRegistration): Promise<RegisterClientResult> {
-    const { firstName, lastName, cityId, password, dataUsageConsent } = client;
-    const email = client.email.trim().toLowerCase();
+export async function registerClientRegistration(registration: ClientRegistration): Promise<ActionResult> {
+    const { firstName, lastName, cityId, password } = registration;
+    const email = registration.email.trim().toLowerCase();
 
     if (!firstName.trim() || !lastName.trim() || !cityId || !email || !password.trim()) {
-        return { success: false, message: validationMessages.allFieldsRequired };
+        return failure(validationMessages.allFieldsRequired);
     }
 
-    if (!isValidEmail(email)) {
-        return { success: false, message: validationMessages.emailFormat };
-    }
-
-    if (!isStrongPassword(password)) {
-        return { success: false, message: validationMessages.passwordStrength };
-    }
-
-    if (!dataUsageConsent) {
-        return { success: false, message: validationMessages.consentRequired };
+    const error = accountError({ ...registration, email });
+    if (error) {
+        return failure(error);
     }
 
     try {
-        await registerClient({ ...client, email });
+        await registerClient({ ...registration, email });
         return { success: true };
     } catch (error) {
-        return {
-            success: false,
-            message: error instanceof Error ? error.message : "Une erreur est survenue.",
-        };
+        return failureFromError(error);
     }
 }

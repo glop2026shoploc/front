@@ -7,9 +7,10 @@ import { Button } from "@/shared/ui/button";
 import { Field, FieldHint } from "@/shared/ui/field";
 import { Label } from "@/shared/ui/label";
 import { NewClientProfile } from "@/entities/client";
-import { addClientAction,  type AddClientResult } from "../model/add-client-action";
+import { addClientAction } from "../model/add-client-action";
 import {City} from "@/entities/city";
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/shared/ui/select";
+import {ActionResult} from "@/shared/lib/action-result";
 
 const initialFormState: NewClientProfile = {
     cityId: "",
@@ -20,7 +21,7 @@ interface AddShopkeeperFormProps  {
 }
 
 export function AddClientForm({ cities }: AddShopkeeperFormProps ) {
-    const [result, setResult] = useState<AddClientResult | null>(null);
+    const [result, setResult] = useState<ActionResult | null>(null);
     const [form, setForm] = useState<NewClientProfile>(initialFormState);
     const [isPending, setIsPending] = useState(false);
 

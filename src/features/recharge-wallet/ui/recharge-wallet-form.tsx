@@ -6,7 +6,7 @@ import { Button } from "@/shared/ui/button";
 import { Field } from "@/shared/ui/field";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
-import { rechargeWalletAction, type RechargeWalletResponse } from "../model/recharge-wallet-action";
+import { rechargeWalletAction, type RechargeWalletResult } from "../model/recharge-wallet-action";
 import {formatEuros} from "@/shared/lib/format";
 
 const initialFormState = {
@@ -55,7 +55,7 @@ function checkForm(form: typeof initialFormState, maxAmount: number, maxBalance:
 
 export function RechargeWalletForm({ balance, maxBalance }: RechargeWalletFormProps) {
     const [form, setForm] = useState(initialFormState);
-    const [result, setResult] = useState<RechargeWalletResponse | null>(null);
+    const [result, setResult] = useState<RechargeWalletResult | null>(null);
     const [isPending, setIsPending] = useState(false);
     const maxAmount = maxBalance - balance;
 

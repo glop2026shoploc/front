@@ -31,7 +31,7 @@ test.describe("profil client", () => {
         await expect(profilePage.card.getByText("Julie Martin")).toBeVisible();
         await expect(profilePage.card.getByText("julie.martin@example.com")).toBeVisible();
         await expect(profilePage.info("Ville rattachée")).toHaveText("Lille");
-        await expect(profilePage.info("Montant dans le portefeuille")).toHaveText("0,00€");
+        await expect(profilePage.info("Montant dans le portefeuille")).toHaveText("0,00 €");
         await expect(profilePage.info("Points utilisables")).toHaveText("150 pts");
     });
 
@@ -72,7 +72,7 @@ test.describe("profil client", () => {
         await profilePage.goto();
 
         await expect(profilePage.info("Points utilisables")).toHaveText("Récupération du compte impossible.");
-        await expect(profilePage.info("Montant dans le portefeuille")).toHaveText("0,00€");
+        await expect(profilePage.info("Montant dans le portefeuille")).toHaveText("0,00 €");
     });
 
     test("sélectionne l'onglet client et masque l'onglet administrateur", async ({ profilePage }) => {

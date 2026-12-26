@@ -6,7 +6,7 @@ import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/alert";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
-import { registerShopkeeperAction, type RegisterShopkeeperResult } from "../model/register-shopkeeper-action";
+import { registerShopkeeperAction } from "../model/register-shopkeeper-action";
 import {ShopkeeperRegistration} from "@/entities/shopkeeper";
 import {Field, FieldHint} from "@/shared/ui/field";
 import { Checkbox } from "@/shared/ui/checkbox";
@@ -16,6 +16,7 @@ import {City} from "@/entities/city";
 import {Category} from "@/entities/category";
 import { AddressAutocomplete } from "@/shared/ui/address-autocomplete";
 import type { AddressSuggestion } from "@/shared/api/geoplateforme";
+import {ActionResult} from "@/shared/lib/action-result";
 
 const initialFormState: ShopkeeperRegistration = {
     firstName: "",
@@ -37,7 +38,7 @@ interface RegisterShopkeeperFormProps {
 }
 
 export function RegisterShopkeeperForm({ cities, categories }: RegisterShopkeeperFormProps) {
-    const [result, setResult] = useState<RegisterShopkeeperResult | null>(null);
+    const [result, setResult] = useState<ActionResult | null>(null);
     const [form, setForm] = useState<ShopkeeperRegistration>(initialFormState);
     const [isPending, setIsPending] = useState(false);
     const [documents, setDocuments] = useState<File[]>([]);

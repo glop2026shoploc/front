@@ -36,7 +36,7 @@ function pointsBlockedReason(pointsTotal: number | null, pointsBalance: number |
         return "Votre solde de points est indisponible pour le moment.";
     }
     if (pointsBalance < pointsTotal) {
-        return `Solde insuffisant : vous avez ${formatPoints(pointsBalance)} sur les ${formatPoints(pointsBalance)} nécessaires.`;
+        return `Solde insuffisant : vous avez ${formatPoints(pointsBalance)} sur les ${formatPoints(pointsTotal)} nécessaires.`;
     }
     return null;
 }

@@ -1,26 +1,18 @@
 "use server";
-import { NewClientProfile, addClient, type ClientRegistration } from "@/entities/client";
-import {validationMessages} from "@/shared/lib/validations";
 
-export type AddClientResult =
-    | { success: true }
-    | { success: false; message: string };
+import { addClient, type NewClientProfile } from "@/entities/client";
+import { failure, failureFromError, type ActionResult } from "@/shared/lib/action-result";
+import { validationMessages } from "@/shared/lib/validations";
 
-export async function addClientAction(client: NewClientProfile): Promise<AddClientResult> {
-    const { cityId} = client;
-   
-    if (!cityId ) {
-        return { success: false, message: validationMessages.allFieldsRequired };
+export async function addClientAction(profile: NewClientProfile): Promise<ActionResult> {
+    if (!profile.cityId) {
+        return failure(validationMessages.allFieldsRequired);
     }
 
-
     try {
-        await addClient(client);
+        await addClient(profile);
         return { success: true };
     } catch (error) {
-        return {
-            success: false,
-            message: error instanceof Error ? error.message : "Une erreur est survenue.",
-        };
+        return failureFromError(error);
     }
 }

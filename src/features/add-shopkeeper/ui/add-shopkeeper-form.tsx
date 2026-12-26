@@ -6,13 +6,14 @@ import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/alert";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
-import { addShopkeeperAction, type AddShopkeeperResult } from "../model/add-shopkeeper-action";
+import { addShopkeeperAction } from "../model/add-shopkeeper-action";
 import {Field,} from "@/shared/ui/field";
 import {City} from "@/entities/city";
 import {Category} from "@/entities/category";
-import { NewShopKeeperProfile } from "@/entities/shopkeeper";
+import { NewShopkeeperProfile } from "@/entities/shopkeeper";
+import {ActionResult} from "@/shared/lib/action-result";
 
-const initialFormState: NewShopKeeperProfile = {
+const initialFormState: NewShopkeeperProfile = {
     companyName: "",
     categoryId: "",
     siret: "",
@@ -26,8 +27,8 @@ interface AddShopkeeperFormProps {
 }
 
 export function AddShopkeeperForm({ cities, categories }: AddShopkeeperFormProps) {
-    const [result, setResult] = useState<AddShopkeeperResult | null>(null);
-    const [form, setForm] = useState<NewShopKeeperProfile>(initialFormState);
+    const [result, setResult] = useState<ActionResult | null>(null);
+    const [form, setForm] = useState<NewShopkeeperProfile>(initialFormState);
     const [isPending, setIsPending] = useState(false);
 
     if (result?.success) {

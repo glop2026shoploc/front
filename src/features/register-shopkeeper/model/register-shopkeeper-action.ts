@@ -1,75 +1,59 @@
 "use server";
 
 import {registerShopkeeper, ShopkeeperRegistration, uploadShopkeeperDocument} from "@/entities/shopkeeper";
-import {validationMessages} from "@/shared/lib/validations";
+import {accountError, validationMessages} from "@/shared/lib/validations";
 import {decodeJwtPayload} from "@/shared/lib/jwt";
+import {ActionResult, failure, failureFromError} from "@/shared/lib/action-result";
 
-export type RegisterShopkeeperResult =
-    | { success: true }
-    | { success: false; message: string };
+const allowedDocumentTypes = ["application/pdf", "image/jpeg", "image/png"];
 
 export async function registerShopkeeperAction(
-    Shopkeeper: ShopkeeperRegistration,
-    documents: FormData
-): Promise<RegisterShopkeeperResult> {
-    const { firstName, lastName, companyName, categoryId, siret, address, cityId, email, password, dataUsageConsent } = Shopkeeper;
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    const passwordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{12,}$/;
+    shopkeeper: ShopkeeperRegistration,
+    formData: FormData
+): Promise<ActionResult> {
+    const { firstName, lastName, companyName, categoryId, siret, address, cityId, password } = shopkeeper;
+    const email = shopkeeper.email.trim().toLowerCase();
 
     if (!firstName.trim() || !lastName.trim() || !companyName.trim() || !categoryId ||
-        !siret.trim() || !address.trim() || !cityId || !email.trim() || !password.trim()) {
-        return { success: false, message: validationMessages.allFieldsRequired };
+        !siret.trim() || !address.trim() || !cityId || !email || !password.trim()) {
+        return failure(validationMessages.allFieldsRequired);
     }
 
-    if (!email.match(emailPattern)) {
-        return { success: false, message: validationMessages.emailFormat };
+    const error = accountError({ ...shopkeeper, email });
+    if (error) {
+        return failure(error);
     }
 
-    if (!password.match(passwordPattern)) {
-        return { success: false, message: validationMessages.passwordStrength };
-    }
-
-    if (!dataUsageConsent) {
-        return { success: false, message: validationMessages.consentRequired };
-    }
-
-    const allowedTypes = ["application/pdf", "image/jpeg", "image/png"];
-    const files: File[] = [];
-    for (const entry of documents.getAll("documents")) {
-        if (!(entry instanceof File) || !allowedTypes.includes(entry.type)) {
-            return { success: false, message: "Les pièces justificatives doivent être des fichiers PDF, JPEG ou PNG." };
+    const documents: File[] = [];
+    for (const entry of formData.getAll("documents")) {
+        if (!(entry instanceof File) || !allowedDocumentTypes.includes(entry.type)) {
+            return failure("Les pièces justificatives doivent être des fichiers PDF, JPEG ou PNG.");
         }
-        files.push(entry);
+        documents.push(entry);
     }
 
-    if (files.length === 0) {
-        return { success: false, message: "Ajoutez au moins une pièce justificative." };
+    if (documents.length === 0) {
+        return failure("Ajoutez au moins une pièce justificative.");
     }
 
     let token: string;
     try {
-        const response = await registerShopkeeper(Shopkeeper);
-        token = response.token;
+        token = (await registerShopkeeper({ ...shopkeeper, email })).token;
     } catch (error) {
-        return {
-            success: false,
-            message: error instanceof Error ? error.message : "Impossible de finaliser l'inscription.",
-        };
+        return failureFromError(error, "Impossible de finaliser l'inscription.");
     }
 
     try {
         const shopId = decodeJwtPayload(token)?.shopId;
         if (typeof shopId !== "string") {
-            throw new Error ("token non valide");
+            throw new Error("shopId absent du token");
         }
-        for (const file of files) {
-            await uploadShopkeeperDocument(shopId, file, token);
+        for (const document of documents) {
+            await uploadShopkeeperDocument(shopId, document, token);
         }
-    } catch {
-        return {
-            success: false,
-            message: "Votre inscription est enregistrée mais les pièces justificatives n'ont pas pu être envoyées. Contactez l'administrateur.",
-        };
+    } catch (error) {
+        console.error("Envoi des pièces justificatives impossible :", error);
+        return failure("Votre inscription est enregistrée mais les pièces justificatives n'ont pas pu être envoyées. Contactez l'administrateur.");
     }
 
     return { success: true };

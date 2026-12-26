@@ -12,9 +12,10 @@ import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { PasswordInput } from "@/shared/ui/password-input";
 import { ClientRegistration } from "@/entities/client";
-import { registerClientRegistration, type RegisterClientResult } from "../model/register-client-action";
+import { registerClientRegistration } from "../model/register-client-action";
 import {City} from "@/entities/city";
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/shared/ui/select";
+import {ActionResult} from "@/shared/lib/action-result";
 
 const initialFormState: ClientRegistration = {
     firstName: "",
@@ -30,7 +31,7 @@ interface RegisterClientFormProps  {
 }
 
 export function RegisterClientForm({ cities }: RegisterClientFormProps ) {
-    const [result, setResult] = useState<RegisterClientResult | null>(null);
+    const [result, setResult] = useState<ActionResult | null>(null);
     const [form, setForm] = useState<ClientRegistration>(initialFormState);
     const [isPending, setIsPending] = useState(false);
 
