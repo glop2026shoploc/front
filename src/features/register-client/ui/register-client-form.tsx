@@ -12,7 +12,7 @@ import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { PasswordInput } from "@/shared/ui/password-input";
 import { ClientRegistration } from "@/entities/client";
-import { submitClientRegistration, type RegisterClientResult } from "../model/register-client-action";
+import { registerClientRegistration, type RegisterClientResult } from "../model/register-client-action";
 import {City} from "@/entities/city";
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/shared/ui/select";
 
@@ -47,7 +47,7 @@ export function RegisterClientForm({ cities }: RegisterClientFormProps ) {
             onSubmit={async (event) => {
                 event.preventDefault();
                 setIsPending(true);
-                const outcome = await submitClientRegistration(form);
+                const outcome = await registerClientRegistration(form);
                 setIsPending(false);
                 setResult(outcome);
             }}

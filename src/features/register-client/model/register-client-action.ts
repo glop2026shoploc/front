@@ -6,7 +6,7 @@ export type RegisterClientResult =
     | { success: true }
     | { success: false; message: string };
 
-export async function submitClientRegistration(client: ClientRegistration): Promise<RegisterClientResult> {
+export async function registerClientRegistration(client: ClientRegistration): Promise<RegisterClientResult> {
     const { firstName, lastName, cityId, password, dataUsageConsent } = client;
     const email = client.email.trim().toLowerCase();
 

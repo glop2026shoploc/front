@@ -7,7 +7,7 @@ import { Button } from "@/shared/ui/button";
 import { Field, FieldHint } from "@/shared/ui/field";
 import { Label } from "@/shared/ui/label";
 import { NewClientProfile } from "@/entities/client";
-import { submitAddClient,  type AddClientResult } from "../model/add-client-action";
+import { addClientAction,  type AddClientResult } from "../model/add-client-action";
 import {City} from "@/entities/city";
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/shared/ui/select";
 
@@ -37,7 +37,7 @@ export function AddClientForm({ cities }: AddShopkeeperFormProps ) {
             onSubmit={async (event) => {
                 event.preventDefault();
                 setIsPending(true);
-                const outcome = await submitAddClient(form);
+                const outcome = await addClientAction(form);
                 setIsPending(false);
                 setResult(outcome);
             }}

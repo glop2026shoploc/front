@@ -6,7 +6,7 @@ export type AddClientResult =
     | { success: true }
     | { success: false; message: string };
 
-export async function submitAddClient(client: NewClientProfile): Promise<AddClientResult> {
+export async function addClientAction(client: NewClientProfile): Promise<AddClientResult> {
     const { cityId} = client;
    
     if (!cityId ) {
