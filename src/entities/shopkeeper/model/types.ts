@@ -30,11 +30,3 @@ export interface NewShopKeeperProfile {
     address: string;
     cityId: string;
 }
-
-
-export type ShopKeeperLogin = Credentials;
-
-export interface TokenResponse {
-    type: string;
-    token: string;
-}

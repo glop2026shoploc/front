@@ -9,8 +9,6 @@ export interface ClientRegistration {
     dataUsageConsent: boolean;
 }
 
-export type ClientLogin = Credentials;
-
 export interface NewClientProfile {
     cityId:string;
 }
