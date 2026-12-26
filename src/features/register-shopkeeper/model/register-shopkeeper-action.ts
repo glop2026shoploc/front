@@ -2,6 +2,7 @@
 
 import {registerShopkeeper, ShopkeeperRegistration, uploadShopkeeperDocument} from "@/entities/shopkeeper";
 import {validationMessages} from "@/shared/lib/validations";
+import {decodeJwtPayload} from "@/shared/lib/jwt";
 
 export type RegisterShopkeeperResult =
     | { success: true }
@@ -57,10 +58,12 @@ export async function registerShopkeeperAction(
     }
 
     try {
-        // Le shopId est dans la partie du milieu du token, encodée en base64
-        const payload = JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString());
+        const shopId = decodeJwtPayload(token)?.shopId;
+        if (typeof shopId !== "string") {
+            throw new Error ("token non valide");
+        }
         for (const file of files) {
-            await uploadShopkeeperDocument(payload.shopId, file, token);
+            await uploadShopkeeperDocument(shopId, file, token);
         }
     } catch {
         return {
