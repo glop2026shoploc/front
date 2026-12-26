@@ -10,9 +10,9 @@ import { addShopkeeperAction, type AddShopkeeperResult } from "../model/add-shop
 import {Field,} from "@/shared/ui/field";
 import {City} from "@/entities/city";
 import {Category} from "@/entities/category";
-import { AddShopKeeper } from "@/entities/shopkeeper";
+import { NewShopKeeperProfile } from "@/entities/shopkeeper";
 
-const initialFormState: AddShopKeeper = {
+const initialFormState: NewShopKeeperProfile = {
     companyName: "",
     categoryId: "",
     siret: "",
@@ -20,14 +20,14 @@ const initialFormState: AddShopKeeper = {
     cityId: "",
 };
 
-interface ShopkeeperOptionsProps {
+interface AddShopkeeperFormProps {
     cities: City[];
     categories: Category[];
 }
 
-export function AddShopkeeperForm({ cities, categories }: ShopkeeperOptionsProps) {
+export function AddShopkeeperForm({ cities, categories }: AddShopkeeperFormProps) {
     const [result, setResult] = useState<AddShopkeeperResult | null>(null);
-    const [form, setForm] = useState<AddShopKeeper>(initialFormState);
+    const [form, setForm] = useState<NewShopKeeperProfile>(initialFormState);
     const [isPending, setIsPending] = useState(false);
 
     if (result?.success) {

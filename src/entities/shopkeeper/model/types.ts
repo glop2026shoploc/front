@@ -23,7 +23,7 @@ export interface ShopkeeperRegistration {
     dataUsageConsent: boolean;
 }
 
-export interface AddShopKeeper {
+export interface NewShopKeeperProfile {
     companyName: string;
     categoryId: string;
     siret: string;

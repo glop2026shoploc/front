@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Commerçants de votre ville" };
  * Commerçants de la ville du client connecté. La ville vient du compte (claim `cityId` du JWT) :
  * le client ne choisit pas la ville affichée.
  */
-export default async function CommercantsPage() {
+export default async function ShopsPage() {
     const session = await getSessionClaims();
     if (!session) {
         redirect(routes.signIn);

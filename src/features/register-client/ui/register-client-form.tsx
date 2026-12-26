@@ -25,11 +25,11 @@ const initialFormState: ClientRegistration = {
     dataUsageConsent: false,
 };
 
-interface ClientCity  {
+interface RegisterClientFormProps  {
     cities: City[];
 }
 
-export function RegisterClientForm({ cities }: ClientCity ) {
+export function RegisterClientForm({ cities }: RegisterClientFormProps ) {
     const [result, setResult] = useState<RegisterClientResult | null>(null);
     const [form, setForm] = useState<ClientRegistration>(initialFormState);
     const [isPending, setIsPending] = useState(false);

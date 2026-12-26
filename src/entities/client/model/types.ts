@@ -11,6 +11,6 @@ export interface ClientRegistration {
 
 export type ClientLogin = Credentials;
 
-export interface AddClient{
+export interface NewClientProfile {
     cityId:string;
 }

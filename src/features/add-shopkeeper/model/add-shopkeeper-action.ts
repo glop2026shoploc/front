@@ -1,13 +1,13 @@
 "use server";
 
-import {addShopkeeper, AddShopKeeper} from "@/entities/shopkeeper";
+import {addShopkeeper, NewShopKeeperProfile} from "@/entities/shopkeeper";
 import {validationMessages} from "@/shared/lib/validations";
 
 export type AddShopkeeperResult =
     | { success: true }
     | { success: false; message: string };
 
-export async function addShopkeeperAction(Shopkeeper: AddShopKeeper): Promise<AddShopkeeperResult> {
+export async function addShopkeeperAction(Shopkeeper: NewShopKeeperProfile): Promise<AddShopkeeperResult> {
     const {  companyName, categoryId, siret, address, cityId } = Shopkeeper;
     
     if (!companyName.trim() || !categoryId ||

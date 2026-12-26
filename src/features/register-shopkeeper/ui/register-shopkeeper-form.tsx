@@ -31,12 +31,12 @@ const initialFormState: ShopkeeperRegistration = {
     dataUsageConsent: false,
 };
 
-interface ShopkeeperOptionsProps {
+interface RegisterShopkeeperFormProps {
     cities: City[];
     categories: Category[];
 }
 
-export function RegisterShopkeeperForm({ cities, categories }: ShopkeeperOptionsProps) {
+export function RegisterShopkeeperForm({ cities, categories }: RegisterShopkeeperFormProps) {
     const [result, setResult] = useState<RegisterShopkeeperResult | null>(null);
     const [form, setForm] = useState<ShopkeeperRegistration>(initialFormState);
     const [isPending, setIsPending] = useState(false);

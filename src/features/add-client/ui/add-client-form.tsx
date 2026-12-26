@@ -6,22 +6,22 @@ import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 import { Field, FieldHint } from "@/shared/ui/field";
 import { Label } from "@/shared/ui/label";
-import { AddClient } from "@/entities/client";
+import { NewClientProfile } from "@/entities/client";
 import { submitAddClient,  type AddClientResult } from "../model/add-client-action";
 import {City} from "@/entities/city";
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/shared/ui/select";
 
-const initialFormState: AddClient = {
+const initialFormState: NewClientProfile = {
     cityId: "",
 };
 
-interface ClientCity  {
+interface AddShopkeeperFormProps  {
     cities: City[];
 }
 
-export function AddClientForm({ cities }: ClientCity ) {
+export function AddClientForm({ cities }: AddShopkeeperFormProps ) {
     const [result, setResult] = useState<AddClientResult | null>(null);
-    const [form, setForm] = useState<AddClient>(initialFormState);
+    const [form, setForm] = useState<NewClientProfile>(initialFormState);
     const [isPending, setIsPending] = useState(false);
 
     if (result?.success) {
