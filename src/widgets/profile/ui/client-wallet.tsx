@@ -2,6 +2,7 @@ import { Coins, Wallet as WalletLucideIcon, WalletIcon } from "lucide-react";
 import type { LoyaltyAccount } from "@/entities/loyalty-account";
 import type { Wallet } from "@/entities/wallet";
 import { Stat } from "@/shared/ui/stat";
+import {formatPoints} from "@/shared/lib/format";
 
 export interface ClientWalletProps {
     wallet: Wallet | null;
@@ -30,7 +31,7 @@ export function ClientWallet({ wallet, loyaltyAccount }: ClientWalletProps) {
                 <Stat
                     icon={Coins}
                     label="Points utilisables"
-                    value={points !== undefined ? `${points} pt${points > 1 ? "s" : ""}` : "Récupération du compte impossible."}
+                    value={points !== undefined ? `${formatPoints(points)}` : "Récupération du compte impossible."}
                 />
             </dl>
         </section>

@@ -3,7 +3,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/alert";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/shared/ui/table";
 import { ShowQrCodeButton } from "@/features/show-order-qrcode";
-import {formatDateTime, formatEuros} from "@/shared/lib/format";
+import {formatDateTime, formatEuros, formatPoints} from "@/shared/lib/format";
 
 const steps: OrderStatus[] = ["PAID", "IN_PROGRESS", "READY", "COLLECTED"];
 
@@ -92,7 +92,7 @@ export async function OrderDetails({ order, shopName }: OrderDetailsProps) {
                                     <TableCell>{line.productName}</TableCell>
                                     <TableCell className="text-right">{line.quantity}</TableCell>
                                     <TableCell className="text-right">
-                                        {line.paymentMode === "POINTS" ? `${line.unitPoints} points` : formatEuros(line.unitPrice)}
+                                        {line.paymentMode === "POINTS" ? formatPoints(line.unitPoints ?? 0) : formatEuros(line.unitPrice)}
                                     </TableCell>
                                 </TableRow>
                             ))}

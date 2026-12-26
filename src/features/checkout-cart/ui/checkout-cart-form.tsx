@@ -9,7 +9,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/shared/u
 import { checkoutCartAction } from "../model/checkout-cart-action";
 import Link from "next/link";
 import {routes} from "@/shared/config/routes";
-import {formatEuros} from "@/shared/lib/format";
+import {formatEuros, formatPoints} from "@/shared/lib/format";
 
 interface CheckoutCartFormProps {
     total: number;
@@ -36,7 +36,7 @@ function pointsBlockedReason(pointsTotal: number | null, pointsBalance: number |
         return "Votre solde de points est indisponible pour le moment.";
     }
     if (pointsBalance < pointsTotal) {
-        return `Solde insuffisant : vous avez ${pointsBalance} pts sur les ${pointsTotal} pts nécessaires.`;
+        return `Solde insuffisant : vous avez ${formatPoints(pointsBalance)} sur les ${formatPoints(pointsBalance)} nécessaires.`;
     }
     return null;
 }
@@ -55,7 +55,8 @@ export function CheckoutCartForm({ total, pointsTotal, walletBalance, pointsBala
 
     const earnedPoints = loyaltyPointsFor(total);
     const canPay = !disabled && blockedReason[paymentMode] === null;
-    const amount = paymentMode === "POINTS" ? `${pointsTotal} pts` : formatEuros(total);
+    const pointsAmount = pointsTotal === null ? "—" : formatPoints(pointsTotal);
+    const amount = paymentMode === "POINTS" ? pointsAmount : formatEuros(total);
     const canRecharge = walletBalance !== null && walletBalance < total;
 
     function pay() {
@@ -91,10 +92,10 @@ export function CheckoutCartForm({ total, pointsTotal, walletBalance, pointsBala
                         mode="POINTS"
                         selected={paymentMode === "POINTS"}
                         onSelect={setPaymentMode}
-                        amount={pointsTotal === null ? "—" : `${pointsTotal} pts`}
+                        amount={pointsAmount}
                         hint={
                             blockedReason.POINTS ??
-                            `Solde : ${pointsBalance} pts. Payée en points, cette commande ne rapporte pas de points.`
+                            `Solde : ${formatPoints(pointsBalance ?? 0)}. Payée en points, cette commande ne rapporte pas de points.`
                         }
                         disabled={blockedReason.POINTS !== null}
                     />

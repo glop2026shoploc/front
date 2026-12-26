@@ -3,4 +3,4 @@ const dateTime = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeSty
 
 export const formatEuros = (amount: number) => euros.format(amount);
 export const formatDateTime = (isoDate: string) => dateTime.format(new Date(isoDate));
-export const formatPoints = (points: number) => `${points} pts`;
+export const formatPoints = (points: number) => `${points} ${points > 1 ? "pts" : "pt"}`;
