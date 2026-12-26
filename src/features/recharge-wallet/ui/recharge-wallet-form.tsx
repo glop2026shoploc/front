@@ -7,8 +7,7 @@ import { Field } from "@/shared/ui/field";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { rechargeWalletAction, type RechargeWalletResponse } from "../model/recharge-wallet-action";
-
-const euros = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
+import {formatEuros} from "@/shared/lib/format";
 
 const initialFormState = {
     amount: "",
@@ -30,7 +29,7 @@ function checkForm(form: typeof initialFormState, maxAmount: number, maxBalance:
         return "Le montant doit être un nombre positif, avec 2 décimales au plus.";
     }
     if (amount > maxAmount) {
-        return `Le solde ne peut pas dépasser ${euros.format(maxBalance)}. Vous pouvez ajouter ${euros.format(maxAmount)} au plus.`;
+        return `Le solde ne peut pas dépasser ${formatEuros(maxBalance)}. Vous pouvez ajouter ${formatEuros(maxAmount)} au plus.`;
     }
     if (!form.cardHolder.trim()) {
         return "Le nom du titulaire de la carte est obligatoire.";
@@ -88,7 +87,7 @@ export function RechargeWalletForm({ balance, maxBalance }: RechargeWalletFormPr
             {result?.success && (
                 <Alert>
                     <AlertDescription>
-                        Recharge effectuée. Nouveau solde : {euros.format(result.balance)}.
+                        Recharge effectuée. Nouveau solde : {formatEuros(result.balance)}.
                     </AlertDescription>
                 </Alert>
             )}
@@ -103,7 +102,7 @@ export function RechargeWalletForm({ balance, maxBalance }: RechargeWalletFormPr
                     onChange={(e) => setForm((prev) => ({ ...prev, amount: e.target.value }))}
                 />
                 <p className="text-xs text-muted-foreground">
-                    Vous pouvez ajouter {euros.format(maxAmount)} au plus.
+                    Vous pouvez ajouter {formatEuros(maxAmount)} au plus.
                 </p>
             </Field>
 
