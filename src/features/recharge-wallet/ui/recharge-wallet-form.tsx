@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Alert, AlertDescription } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 import { Field } from "@/shared/ui/field";
+import { FormError } from "@/shared/ui/form-error";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { rechargeWalletAction, type RechargeWalletResult } from "../model/recharge-wallet-action";
@@ -79,11 +80,7 @@ export function RechargeWalletForm({ balance, maxBalance }: RechargeWalletFormPr
             }}
             className="flex flex-col gap-4"
         >
-            {result && !result.success && (
-                <Alert variant="destructive">
-                    <AlertDescription>{result.message}</AlertDescription>
-                </Alert>
-            )}
+            <FormError result={result} />
             {result?.success && (
                 <Alert>
                     <AlertDescription>

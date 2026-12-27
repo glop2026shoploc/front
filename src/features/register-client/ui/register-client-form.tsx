@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowRightIcon } from "lucide-react";
 import { routes } from "@/shared/config/routes";
-import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/alert";
+import { Alert, AlertTitle } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 import { Checkbox } from "@/shared/ui/checkbox";
 import { Field, FieldHint } from "@/shared/ui/field";
@@ -14,7 +14,8 @@ import { PasswordInput } from "@/shared/ui/password-input";
 import { ClientRegistration } from "@/entities/client";
 import { registerClientRegistration } from "../model/register-client-action";
 import {City} from "@/entities/city";
-import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/shared/ui/select";
+import { FormError } from "@/shared/ui/form-error";
+import { OptionSelect } from "@/shared/ui/option-select";
 import {ActionResult} from "@/shared/lib/action-result";
 
 const initialFormState: ClientRegistration = {
@@ -56,11 +57,7 @@ export function RegisterClientForm({ cities }: RegisterClientFormProps ) {
         >
             <p className="text-xs text-muted-foreground">Tous les champs sont obligatoires.</p>
 
-            {result && !result.success && (
-                <Alert variant="destructive">
-                    <AlertDescription>{result.message}</AlertDescription>
-                </Alert>
-            )}
+            <FormError result={result} />
 
             <div className="grid gap-4 sm:grid-cols-2">
                 <Field>
@@ -90,20 +87,13 @@ export function RegisterClientForm({ cities }: RegisterClientFormProps ) {
 
             <Field>
                 <Label htmlFor="city">Ville</Label>
-                <Select
-                    items={cities.map((city) => ({ label: city.name, value: city.id }))}
-                    value={form.cityId || null}
-                    onValueChange={(value) => setForm((prev) => ({ ...prev, cityId: value ?? "" }))}
-                >
-                    <SelectTrigger id="city">
-                        <SelectValue placeholder="Sélectionner votre ville" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        { cities.map( (city) => (
-                            <SelectItem key={city.id} value={city.id}>{city.name}</SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
+                <OptionSelect
+                    id="city"
+                    options={cities}
+                    value={form.cityId}
+                    placeholder="Sélectionner votre ville"
+                    onChange={(cityId) => setForm((prev) => ({ ...prev, cityId }))}
+                />
             </Field>
 
             <Field>

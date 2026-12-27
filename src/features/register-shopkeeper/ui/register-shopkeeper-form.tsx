@@ -5,7 +5,8 @@ import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/alert";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
+import { FormError } from "@/shared/ui/form-error";
+import { OptionSelect } from "@/shared/ui/option-select";
 import { registerShopkeeperAction } from "../model/register-shopkeeper-action";
 import {ShopkeeperRegistration} from "@/entities/shopkeeper";
 import {Field, FieldHint} from "@/shared/ui/field";
@@ -99,11 +100,7 @@ export function RegisterShopkeeperForm({ cities, categories }: RegisterShopkeepe
         >
             <p className="text-xs text-muted-foreground">Tous les champs sont obligatoires.</p>
 
-            {result && !result.success && (
-                <Alert variant="destructive">
-                    <AlertDescription>{result.message}</AlertDescription>
-                </Alert>
-            )}
+            <FormError result={result} />
 
             <div className="grid gap-4 sm:grid-cols-2">
                 <Field>
@@ -162,39 +159,25 @@ export function RegisterShopkeeperForm({ cities, categories }: RegisterShopkeepe
 
                 <Field>
                     <Label htmlFor="city">Ville</Label>
-                    <Select
-                        items={cities.map((city) => ({ label: city.name, value: city.id }))}
-                        value={form.cityId || null}
-                        onValueChange={(value) => setForm((prev) => ({ ...prev, cityId: value ?? "" }))}
-                    >
-                        <SelectTrigger id="city">
-                            <SelectValue placeholder="Sélectionner votre ville" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            { cities.map( (city) => (
-                                <SelectItem key={city.id} value={city.id}>{city.name}</SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
+                    <OptionSelect
+                        id="city"
+                        options={cities}
+                        value={form.cityId}
+                        placeholder="Sélectionner votre ville"
+                        onChange={(cityId) => setForm((prev) => ({ ...prev, cityId }))}
+                    />
                 </Field>
             </div>
 
             <div className="flex flex-col gap-1.5">
                 <Label htmlFor="category">Catégorie</Label>
-                <Select
-                    items={categories.map((category) => ({ label: category.name, value: category.id }))}
-                    value={form.categoryId || null}
-                    onValueChange={(value) => setForm((prev) => ({ ...prev, categoryId: value ?? "" }))}
-                >
-                    <SelectTrigger id="category">
-                        <SelectValue placeholder="Choisir une catégorie" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        { categories.map( (category) => (
-                            <SelectItem key={category.id} value={category.id}>{category.name}</SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
+                <OptionSelect
+                    id="category"
+                    options={categories}
+                    value={form.categoryId}
+                    placeholder="Choisir une catégorie"
+                    onChange={(categoryId) => setForm((prev) => ({ ...prev, categoryId }))}
+                />
             </div>
 
             <div className="flex flex-col gap-1.5">
