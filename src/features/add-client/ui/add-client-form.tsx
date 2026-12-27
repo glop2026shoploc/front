@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ArrowRightIcon } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
-import { Field, FieldHint } from "@/shared/ui/field";
+import { Field } from "@/shared/ui/field";
 import { Label } from "@/shared/ui/label";
 import { NewClientProfile } from "@/entities/client";
 import { addClientAction } from "../model/add-client-action";
@@ -16,11 +16,11 @@ const initialFormState: NewClientProfile = {
     cityId: "",
 };
 
-interface AddShopkeeperFormProps  {
+interface AddClientFormProps  {
     cities: City[];
 }
 
-export function AddClientForm({ cities }: AddShopkeeperFormProps ) {
+export function AddClientForm({ cities }: AddClientFormProps ) {
     const [result, setResult] = useState<ActionResult | null>(null);
     const [form, setForm] = useState<NewClientProfile>(initialFormState);
     const [isPending, setIsPending] = useState(false);

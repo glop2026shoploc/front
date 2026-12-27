@@ -1,5 +1,3 @@
-import { Credentials } from "@/entities/user";
-
 export interface ClientRegistration {
     firstName: string;
     lastName: string;

@@ -10,11 +10,10 @@ import {getCities} from "@/entities/city";
 import {getCategories} from "@/entities/category";
 import { AddClientForm } from "@/features/add-client";
 import { AddShopkeeperForm } from "@/features/add-shopkeeper";
-
-export type RegistrationRole = "client" | "shopkeeper";
+import {AccountType} from "@/shared/config/account-type";
 
 interface AccountRegistrationProps {
-    role: RegistrationRole;
+    role: AccountType;
     isLoggedIn: boolean
 }
 

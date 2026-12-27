@@ -48,8 +48,8 @@ export function AccountLogin({role} : AccountLoginProps) {
                         />
                     </div>
 
-                    {role === "client" ? <LoginForm role="CLIENT" submitLabel="Connexion à mon compte client" />
-                        : <LoginForm role="MERCHANT" submitLabel="Se connecter à son compte commerçant" />
+                    {role === "client" ? <LoginForm key="client" role="CLIENT" submitLabel="Connexion à mon compte client" />
+                        : <LoginForm key="shopkeeper" role="MERCHANT" submitLabel="Se connecter à son compte commerçant" />
                     }
                 </CardContent>
 

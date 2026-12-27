@@ -1,5 +1,3 @@
-import { Credentials } from "@/entities/user";
-
 /** Adresse choisie dans l'autocomplétion : normalisée et géolocalisée. */
 export interface ShopLocation {
     number: string | null;
