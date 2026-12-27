@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { routes } from "@/shared/config/routes";
-import { getShop, getShopOpeningHours } from "@/entities/shop";
+import {formatShopAddress, getShop, getShopOpeningHours} from "@/entities/shop";
 import { getShopProducts, ProductCard } from "@/entities/product";
 import { getCities } from "@/entities/city";
 import { getCategories } from "@/entities/category";
@@ -41,10 +41,7 @@ export async function ShopDetails({ shopId }: { shopId: string }) {
                     {categoryNames.join(" · ")}
                 </p>
                 <h1 className="font-heading text-2xl leading-snug font-medium">{shop.name}</h1>
-                <p className="text-sm text-muted-foreground">
-                    {shop.address.number} {shop.address.road}
-                    {shop.address.complement && `, ${shop.address.complement}`}, {cityName}
-                </p>
+                <p className="text-sm text-muted-foreground">{formatShopAddress(shop.address, cityName)}</p>
             </div>
 
             <div className="grid gap-6 md:grid-cols-2">
