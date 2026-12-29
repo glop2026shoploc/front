@@ -1,3 +1,3 @@
 export * from "./model/types";
 export * from "./model/queries";
-export * from "./ui/catalogue-card";
+export * from "./ui/catalogue-status-card";

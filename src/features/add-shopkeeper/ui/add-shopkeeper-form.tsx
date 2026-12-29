@@ -5,14 +5,16 @@ import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/alert";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
-import { addShopkeeperAction, type AddShopkeeperResult } from "../model/add-shopkeeper-action";
+import { FormError } from "@/shared/ui/form-error";
+import { OptionSelect } from "@/shared/ui/option-select";
+import { addShopkeeperAction } from "../model/add-shopkeeper-action";
 import {Field,} from "@/shared/ui/field";
 import {City} from "@/entities/city";
 import {Category} from "@/entities/category";
-import { AddShopKeeper } from "@/entities/shopkeeper";
+import { NewShopkeeperProfile } from "@/entities/shopkeeper";
+import {ActionResult} from "@/shared/lib/action-result";
 
-const initialFormState: AddShopKeeper = {
+const initialFormState: NewShopkeeperProfile = {
     companyName: "",
     categoryId: "",
     siret: "",
@@ -20,14 +22,14 @@ const initialFormState: AddShopKeeper = {
     cityId: "",
 };
 
-interface ShopkeeperOptionsProps {
+interface AddShopkeeperFormProps {
     cities: City[];
     categories: Category[];
 }
 
-export function AddShopkeeperForm({ cities, categories }: ShopkeeperOptionsProps) {
-    const [result, setResult] = useState<AddShopkeeperResult | null>(null);
-    const [form, setForm] = useState<AddShopKeeper>(initialFormState);
+export function AddShopkeeperForm({ cities, categories }: AddShopkeeperFormProps) {
+    const [result, setResult] = useState<ActionResult | null>(null);
+    const [form, setForm] = useState<NewShopkeeperProfile>(initialFormState);
     const [isPending, setIsPending] = useState(false);
 
     if (result?.success) {
@@ -54,17 +56,13 @@ export function AddShopkeeperForm({ cities, categories }: ShopkeeperOptionsProps
         >
             <p className="text-xs text-muted-foreground">Tous les champs sont obligatoires.</p>
 
-            {result && !result.success && (
-                <Alert variant="destructive">
-                    <AlertDescription>{result.message}</AlertDescription>
-                </Alert>
-            )}
+            <FormError result={result} />
 
 
             <div className="flex flex-col gap-1.5">
-                <Label htmlFor="raisonSociale">Raison sociale</Label>
+                <Label htmlFor="companyName">Raison sociale</Label>
                 <Input
-                    id="raisonSociale"
+                    id="companyName"
                     placeholder="MonCommercant"
                     value={form.companyName}
                     onChange={(e) => setForm((prev) => ({ ...prev, companyName: e.target.value }))}
@@ -87,39 +85,25 @@ export function AddShopkeeperForm({ cities, categories }: ShopkeeperOptionsProps
 
                 <Field>
                     <Label htmlFor="city">Ville</Label>
-                    <Select
-                        items={cities.map((city) => ({ label: city.name, value: city.id }))}
-                        value={form.cityId || null}
-                        onValueChange={(value) => setForm((prev) => ({ ...prev, cityId: value ?? "" }))}
-                    >
-                        <SelectTrigger id="city">
-                            <SelectValue placeholder="Sélectionner votre ville" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            { cities.map( (city) => (
-                                <SelectItem key={city.id} value={city.id}>{city.name}</SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
+                    <OptionSelect
+                        id="city"
+                        options={cities}
+                        value={form.cityId}
+                        placeholder="Sélectionner votre ville"
+                        onChange={(cityId) => setForm((prev) => ({ ...prev, cityId }))}
+                    />
                 </Field>
             </div>
 
             <div className="flex flex-col gap-1.5">
-                <Label htmlFor="categorie">Catégorie</Label>
-                <Select
-                    items={categories.map((category) => ({ label: category.name, value: category.id }))}
-                    value={form.categoryId || null}
-                    onValueChange={(value) => setForm((prev) => ({ ...prev, categoryId: value ?? "" }))}
-                >
-                    <SelectTrigger id="categorie">
-                        <SelectValue placeholder="Choisir une catégorie" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        { categories.map( (category) => (
-                            <SelectItem key={category.id} value={category.id}>{category.name}</SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
+                <Label htmlFor="category">Catégorie</Label>
+                <OptionSelect
+                    id="category"
+                    options={categories}
+                    value={form.categoryId}
+                    placeholder="Choisir une catégorie"
+                    onChange={(categoryId) => setForm((prev) => ({ ...prev, categoryId }))}
+                />
             </div>
 
             <div className="flex flex-col gap-1.5">

@@ -10,15 +10,14 @@ import {getCities} from "@/entities/city";
 import {getCategories} from "@/entities/category";
 import { AddClientForm } from "@/features/add-client";
 import { AddShopkeeperForm } from "@/features/add-shopkeeper";
-
-export type RegistrationRole = "client" | "shopkeeper";
+import {AccountType} from "@/shared/config/account-type";
 
 interface AccountRegistrationProps {
-    role: RegistrationRole;
-    connected: boolean
+    role: AccountType;
+    isLoggedIn: boolean
 }
 
-export async function AccountRegistration({ role , connected}: AccountRegistrationProps) {
+export async function AccountRegistration({ role , isLoggedIn}: AccountRegistrationProps) {
     const cities = await getCities();
     const categories = await getCategories();
 
@@ -57,9 +56,9 @@ export async function AccountRegistration({ role , connected}: AccountRegistrati
                     </div>
 
                     {role === "client" ? 
-                        (connected ? <AddClientForm cities={cities}/>: <RegisterClientForm cities={cities} /> )
+                        (isLoggedIn ? <AddClientForm cities={cities}/>: <RegisterClientForm cities={cities} /> )
                         :
-                         (connected ? <AddShopkeeperForm cities={cities} categories={categories}/>:
+                         (isLoggedIn ? <AddShopkeeperForm cities={cities} categories={categories}/>:
                             <RegisterShopkeeperForm cities={cities} categories={categories} />)}
                 </CardContent>
 

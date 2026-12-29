@@ -1,30 +1,18 @@
-"use client"
-import { Alert } from "@/shared/ui/alert";
-import {Button} from "@/shared/ui/button"
-import {Input} from "@/shared/ui/input"
-import { Loader } from "@/shared/ui/loader";
-
 import Link from "next/link";
-import { Dispatch, useState, SetStateAction, useActionState } from "react";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/shared/ui/card";
 import { SegmentedLinks } from "@/shared/ui/segmented-links";
 import { siteConfig } from "@/shared/config/site";
 import { routes } from "@/shared/config/routes";
 import { StoreIcon, UserIcon } from "lucide-react";
-import { LoginClientForm } from "@/features/login-client";
-import { LoginShopKeeperForm } from "@/features/login-shopkeeper";
-
-
+import {AccountType} from "@/shared/config/account-type";
+import {LoginForm} from "@/features/login";
 
 
 interface AccountLoginProps {
-    role: RegistrationRole;
+    role: AccountType;
 }
 
-
-export type RegistrationRole = "client" | "shopkeeper";
-
-export function LoginForm({role} : AccountLoginProps) {
+export function AccountLogin({role} : AccountLoginProps) {
 
      return (
         <div className="mx-auto w-full max-w-xl px-4 py-10">
@@ -60,7 +48,9 @@ export function LoginForm({role} : AccountLoginProps) {
                         />
                     </div>
 
-                    {role === "client" ? <LoginClientForm /> : <LoginShopKeeperForm/>}
+                    {role === "client" ? <LoginForm key="client" role="CLIENT" submitLabel="Connexion à mon compte client" />
+                        : <LoginForm key="shopkeeper" role="MERCHANT" submitLabel="Se connecter à son compte commerçant" />
+                    }
                 </CardContent>
 
                 <CardFooter className="justify-center text-xs text-muted-foreground">

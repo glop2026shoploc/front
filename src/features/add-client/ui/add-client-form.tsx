@@ -2,26 +2,28 @@
 
 import { useState } from "react";
 import { ArrowRightIcon } from "lucide-react";
-import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/alert";
+import { Alert, AlertTitle } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
-import { Field, FieldHint } from "@/shared/ui/field";
+import { Field } from "@/shared/ui/field";
 import { Label } from "@/shared/ui/label";
-import { AddClient } from "@/entities/client";
-import { submitAddClient,  type AddClientResult } from "../model/add-client-action";
+import { NewClientProfile } from "@/entities/client";
+import { addClientAction } from "../model/add-client-action";
 import {City} from "@/entities/city";
-import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/shared/ui/select";
+import { FormError } from "@/shared/ui/form-error";
+import { OptionSelect } from "@/shared/ui/option-select";
+import {ActionResult} from "@/shared/lib/action-result";
 
-const initialFormState: AddClient = {
+const initialFormState: NewClientProfile = {
     cityId: "",
 };
 
-interface ClientCity  {
+interface AddClientFormProps  {
     cities: City[];
 }
 
-export function AddClientForm({ cities }: ClientCity ) {
-    const [result, setResult] = useState<AddClientResult | null>(null);
-    const [form, setForm] = useState<AddClient>(initialFormState);
+export function AddClientForm({ cities }: AddClientFormProps ) {
+    const [result, setResult] = useState<ActionResult | null>(null);
+    const [form, setForm] = useState<NewClientProfile>(initialFormState);
     const [isPending, setIsPending] = useState(false);
 
     if (result?.success) {
@@ -37,7 +39,7 @@ export function AddClientForm({ cities }: ClientCity ) {
             onSubmit={async (event) => {
                 event.preventDefault();
                 setIsPending(true);
-                const outcome = await submitAddClient(form);
+                const outcome = await addClientAction(form);
                 setIsPending(false);
                 setResult(outcome);
             }}
@@ -45,28 +47,17 @@ export function AddClientForm({ cities }: ClientCity ) {
         >
             <p className="text-xs text-muted-foreground">Tous les champs sont obligatoires.</p>
 
-            {result && !result.success && (
-                <Alert variant="destructive">
-                    <AlertDescription>{result.message}</AlertDescription>
-                </Alert>
-            )}
+            <FormError result={result} />
 
             <Field>
                 <Label htmlFor="city">Ville</Label>
-                <Select
-                    items={cities.map((city) => ({ label: city.name, value: city.id }))}
-                    value={form.cityId || null}
-                    onValueChange={(value) => setForm((prev) => ({ ...prev, cityId: value ?? "" }))}
-                >
-                    <SelectTrigger id="city">
-                        <SelectValue placeholder="Sélectionner votre ville" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        { cities.map( (city) => (
-                            <SelectItem key={city.id} value={city.id}>{city.name}</SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
+                <OptionSelect
+                    id="city"
+                    options={cities}
+                    value={form.cityId}
+                    placeholder="Sélectionner votre ville"
+                    onChange={(cityId) => setForm((prev) => ({ ...prev, cityId }))}
+                />
             </Field>
 
 

@@ -4,8 +4,7 @@ import { cn } from "cn";
 import { Badge } from "@/shared/ui/badge";
 import { formatLoyaltyPoints, loyaltyPointsFor } from "@/shared/lib/loyalty";
 import type { Product } from "../model/types";
-
-const euros = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
+import {formatEuros} from "@/shared/lib/format";
 
 interface ProductCardProps {
     product: Product;
@@ -43,7 +42,7 @@ export function ProductCard({ product, action }: ProductCardProps) {
             </div>
             <div className="flex flex-1 flex-col gap-1 p-4">
                 <h3 className="leading-snug font-medium">{product.name}</h3>
-                <p className="text-lg font-semibold tabular-nums">{euros.format(product.price)}</p>
+                <p className="text-lg font-semibold tabular-nums">{formatEuros(product.price)}</p>
                 {loyaltyPointsFor(product.price) > 0 && (
                     <p className="text-xs text-muted-foreground">+{formatLoyaltyPoints(loyaltyPointsFor(product.price))}</p>
                 )}

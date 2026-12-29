@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { updateCatalogueMessage } from "@/entities/catalogue";
 
-export async function updateCatalogueAction(formData: FormData) {
+export async function updateCatalogueMessageAction(formData: FormData) {
     const message = formData.get("message");
     if (typeof message !== "string" || message.trim() === "") return;
 

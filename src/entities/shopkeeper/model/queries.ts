@@ -1,7 +1,8 @@
 import { apiConfig } from "@/shared/config/api";
-import type { TokenResponse, ShopkeeperRegistration, AddShopKeeper, ShopLocation } from "./types";
+import type { ShopkeeperRegistration, NewShopkeeperProfile, ShopLocation } from "./types";
 import {readProblemMessage} from "@/shared/api/problem-detail";
 import { apiFetch } from "@/shared/api/fetch";
+import {TokenResponse} from "@/entities/user";
 
 export async function registerShopkeeper(shopkeeper: ShopkeeperRegistration): Promise<TokenResponse> {
     const response = await apiFetch(apiConfig.users+"/shopkeeper/register", {
@@ -27,7 +28,7 @@ export async function registerShopkeeper(shopkeeper: ShopkeeperRegistration): Pr
     return response.json();
 }
 
-export async function addShopkeeper(shopkeeper: AddShopKeeper): Promise<TokenResponse> {
+export async function addShopkeeper(shopkeeper: NewShopkeeperProfile): Promise<TokenResponse> {
     const response = await apiFetch(apiConfig.users+"/shopkeeper", {
         method: "POST",
         body: {

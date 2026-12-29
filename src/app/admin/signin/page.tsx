@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { siteConfig } from "@/shared/config/site";
-import { LoginAdminForm } from "@/features/login-admin";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
+import {LoginForm} from "@/features/login";
 
 export const metadata: Metadata = {
     title: `Connexion administrateur - ${siteConfig.name}`,
@@ -20,7 +20,7 @@ export default function AdminSignInPage() {
                     </CardTitle>
                 </CardHeader>
                 <CardContent>
-                    <LoginAdminForm />
+                    <LoginForm role="ADMIN" submitLabel="Se connecter" />
                 </CardContent>
             </Card>
         </div>

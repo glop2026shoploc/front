@@ -3,11 +3,9 @@ import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/alert";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/shared/ui/table";
 import { ShowQrCodeButton } from "@/features/show-order-qrcode";
+import {formatDateTime, formatEuros, formatPoints} from "@/shared/lib/format";
 
 const steps: OrderStatus[] = ["PAID", "IN_PROGRESS", "READY", "COLLECTED"];
-
-const euros = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
-const dateTime = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Paris" });
 
 interface OrderDetailsProps {
     order: Order;
@@ -26,7 +24,7 @@ export async function OrderDetails({ order, shopName }: OrderDetailsProps) {
                     <span className="text-muted-foreground">#{order.pickupCode}</span> {shopName}
                 </h2>
                 <p className="text-sm text-muted-foreground">
-                    Commandée le {dateTime.format(new Date(order.createdAt))}
+                    Commandée le {formatDateTime(order.createdAt)}
                 </p>
             </div>
             {order.status === "EXPIRED" ? (
@@ -56,7 +54,7 @@ export async function OrderDetails({ order, shopName }: OrderDetailsProps) {
                 <Alert>
                     <AlertTitle>Votre commande est prête</AlertTitle>
                     <AlertDescription>
-                        Donnez le code {order.pickupCode} au commerçant avant le {dateTime.format(new Date(order.pickupDeadline))}.
+                        Donnez le code {order.pickupCode} au commerçant avant le {formatDateTime(order.pickupDeadline)}.
                     </AlertDescription>
                 </Alert>
             )}
@@ -94,7 +92,7 @@ export async function OrderDetails({ order, shopName }: OrderDetailsProps) {
                                     <TableCell>{line.productName}</TableCell>
                                     <TableCell className="text-right">{line.quantity}</TableCell>
                                     <TableCell className="text-right">
-                                        {line.paymentMode === "POINTS" ? `${line.unitPoints} points` : euros.format(line.unitPrice)}
+                                        {line.paymentMode === "POINTS" ? formatPoints(line.unitPoints ?? 0) : formatEuros(line.unitPrice)}
                                     </TableCell>
                                 </TableRow>
                             ))}
@@ -103,7 +101,7 @@ export async function OrderDetails({ order, shopName }: OrderDetailsProps) {
                             <TableRow>
                                 <TableCell colSpan={2}>Total payé par carte</TableCell>
                                 <TableCell className="text-right" data-testid="order-total">
-                                    {euros.format(order.totalPrice)}
+                                    {formatEuros(order.totalPrice)}
                                 </TableCell>
                             </TableRow>
                         </TableFooter>

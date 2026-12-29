@@ -1,27 +1,20 @@
 "use server";
 
-import {addShopkeeper, AddShopKeeper} from "@/entities/shopkeeper";
-import {validationMessages} from "@/shared/lib/validations";
+import { addShopkeeper, type NewShopkeeperProfile } from "@/entities/shopkeeper";
+import { failure, failureFromError, type ActionResult } from "@/shared/lib/action-result";
+import { validationMessages } from "@/shared/lib/validations";
 
-export type AddShopkeeperResult =
-    | { success: true }
-    | { success: false; message: string };
+export async function addShopkeeperAction(profile: NewShopkeeperProfile): Promise<ActionResult> {
+    const { companyName, categoryId, siret, address, cityId } = profile;
 
-export async function addShopkeeperAction(Shopkeeper: AddShopKeeper): Promise<AddShopkeeperResult> {
-    const {  companyName, categoryId, siret, address, cityId } = Shopkeeper;
-    
-    if (!companyName.trim() || !categoryId ||
-        !siret.trim() || !address.trim() || !cityId ) {
-        return { success: false, message: validationMessages.allFieldsRequired };
+    if (!companyName.trim() || !categoryId || !siret.trim() || !address.trim() || !cityId) {
+        return failure(validationMessages.allFieldsRequired);
     }
 
     try {
-        await addShopkeeper(Shopkeeper);
+        await addShopkeeper(profile);
         return { success: true };
     } catch (error) {
-        return {
-            success: false,
-            message: error instanceof Error ? error.message : "Impossible de finaliser l'inscription.",
-        };
+        return failureFromError(error, "Impossible de finaliser l'inscription.");
     }
 }

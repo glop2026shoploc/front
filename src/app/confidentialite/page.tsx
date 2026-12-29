@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export default function ConditionsUtilisationPage() {
+export default function TermsPage() {
   return (
     <main className="min-h-screen bg-gray-50 px-4 py-12 text-gray-800">
       <div className="mx-auto max-w-4xl rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-10">

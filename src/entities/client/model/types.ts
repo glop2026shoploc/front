@@ -1,5 +1,3 @@
-import { Credentials } from "@/entities/user";
-
 export interface ClientRegistration {
     firstName: string;
     lastName: string;
@@ -9,8 +7,6 @@ export interface ClientRegistration {
     dataUsageConsent: boolean;
 }
 
-export type ClientLogin = Credentials;
-
-export interface AddClient{
+export interface NewClientProfile {
     cityId:string;
 }

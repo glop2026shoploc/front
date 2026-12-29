@@ -4,11 +4,11 @@ import { useState } from "react";
 import { Alert, AlertDescription } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 import { Field } from "@/shared/ui/field";
+import { FormError } from "@/shared/ui/form-error";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
-import { rechargeWalletAction, type RechargeWalletResponse } from "../model/recharge-wallet-action";
-
-const euros = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
+import { rechargeWalletAction, type RechargeWalletResult } from "../model/recharge-wallet-action";
+import {formatEuros} from "@/shared/lib/format";
 
 const initialFormState = {
     amount: "",
@@ -30,7 +30,7 @@ function checkForm(form: typeof initialFormState, maxAmount: number, maxBalance:
         return "Le montant doit être un nombre positif, avec 2 décimales au plus.";
     }
     if (amount > maxAmount) {
-        return `Le solde ne peut pas dépasser ${euros.format(maxBalance)}. Vous pouvez ajouter ${euros.format(maxAmount)} au plus.`;
+        return `Le solde ne peut pas dépasser ${formatEuros(maxBalance)}. Vous pouvez ajouter ${formatEuros(maxAmount)} au plus.`;
     }
     if (!form.cardHolder.trim()) {
         return "Le nom du titulaire de la carte est obligatoire.";
@@ -56,7 +56,7 @@ function checkForm(form: typeof initialFormState, maxAmount: number, maxBalance:
 
 export function RechargeWalletForm({ balance, maxBalance }: RechargeWalletFormProps) {
     const [form, setForm] = useState(initialFormState);
-    const [result, setResult] = useState<RechargeWalletResponse | null>(null);
+    const [result, setResult] = useState<RechargeWalletResult | null>(null);
     const [isPending, setIsPending] = useState(false);
     const maxAmount = maxBalance - balance;
 
@@ -80,15 +80,11 @@ export function RechargeWalletForm({ balance, maxBalance }: RechargeWalletFormPr
             }}
             className="flex flex-col gap-4"
         >
-            {result && !result.success && (
-                <Alert variant="destructive">
-                    <AlertDescription>{result.message}</AlertDescription>
-                </Alert>
-            )}
+            <FormError result={result} />
             {result?.success && (
                 <Alert>
                     <AlertDescription>
-                        Recharge effectuée. Nouveau solde : {euros.format(result.balance)}.
+                        Recharge effectuée. Nouveau solde : {formatEuros(result.balance)}.
                     </AlertDescription>
                 </Alert>
             )}
@@ -103,7 +99,7 @@ export function RechargeWalletForm({ balance, maxBalance }: RechargeWalletFormPr
                     onChange={(e) => setForm((prev) => ({ ...prev, amount: e.target.value }))}
                 />
                 <p className="text-xs text-muted-foreground">
-                    Vous pouvez ajouter {euros.format(maxAmount)} au plus.
+                    Vous pouvez ajouter {formatEuros(maxAmount)} au plus.
                 </p>
             </Field>
 

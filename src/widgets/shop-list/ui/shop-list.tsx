@@ -8,7 +8,7 @@ import type { Category } from "@/entities/category";
 import { updateFavoriteShopAction } from "@/features/update-favorite-shop";
 import { distanceKm, type Coordinates } from "@/shared/lib/geo";
 import { Button } from "@/shared/ui/button";
-import { ShopCategoryFilter, useFiltreShops } from "@/features/filter-shopkeepers";
+import { ShopCategoryFilter, useShopFilter } from "@/features/filter-shopkeepers";
 
 export interface ShopListItem {
     shop: Shop;
@@ -35,7 +35,7 @@ const POSITION_ERRORS = {
  */
 export function ShopList({ items, categories, cityName }: { items: ShopListItem[]; categories: Category[]; cityName: string }) {
     const [state, setState] = useState<PositionState>({ status: "idle" });
-    const { categoryId, setCategoryId, filteredShops } = useFiltreShops(items.map((item) => item.shop));
+    const { categoryId, setCategoryId, filteredShops } = useShopFilter(items.map((item) => item.shop));
 
     const filteredShopIds = new Set(filteredShops.map((shop) => shop.shopId));
     const filteredItems = items.filter((item) => filteredShopIds.has(item.shop.shopId));

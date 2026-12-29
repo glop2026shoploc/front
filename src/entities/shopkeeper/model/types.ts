@@ -1,5 +1,3 @@
-import { Credentials } from "@/entities/user";
-
 /** Adresse choisie dans l'autocomplétion : normalisée et géolocalisée. */
 export interface ShopLocation {
     number: string | null;
@@ -23,18 +21,10 @@ export interface ShopkeeperRegistration {
     dataUsageConsent: boolean;
 }
 
-export interface AddShopKeeper {
+export interface NewShopkeeperProfile {
     companyName: string;
     categoryId: string;
     siret: string;
     address: string;
     cityId: string;
-}
-
-
-export type ShopKeeperLogin = Credentials;
-
-export interface TokenResponse {
-    type: string;
-    token: string;
 }

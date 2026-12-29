@@ -116,7 +116,7 @@ test("compte 0 point pour un client sans compte fidélité", async ({ cartPage }
 
     await cartPage.goto();
 
-    await expect(cartPage.pointsOption).toContainText("Solde insuffisant : vous avez 0 pts sur les 25 pts nécessaires.");
+    await expect(cartPage.pointsOption).toContainText("Solde insuffisant : vous avez 0 pt sur les 25 pts nécessaires.");
 });
 
 test("indique que le solde de points est indisponible quand fidelity ne répond pas", async ({ cartPage }) => {

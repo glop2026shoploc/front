@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { Input } from "@/shared/ui/input";
 import { Button } from "@/shared/ui/button";
-import { updateCatalogueAction } from "../model/update-catalogue-action";
+import { updateCatalogueMessageAction } from "../model/update-catalogue-message-action";
 
 export function UpdateMessageForm() {
     const formRef = useRef<HTMLFormElement>(null);
@@ -12,7 +12,7 @@ export function UpdateMessageForm() {
         <form
             ref={formRef}
             action={async (formData) => {
-                await updateCatalogueAction(formData);
+                await updateCatalogueMessageAction(formData);
                 formRef.current?.reset();
             }}
             className="flex gap-2"

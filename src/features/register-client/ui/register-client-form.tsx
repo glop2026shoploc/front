@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowRightIcon } from "lucide-react";
 import { routes } from "@/shared/config/routes";
-import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/alert";
+import { Alert, AlertTitle } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 import { Checkbox } from "@/shared/ui/checkbox";
 import { Field, FieldHint } from "@/shared/ui/field";
@@ -12,9 +12,11 @@ import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { PasswordInput } from "@/shared/ui/password-input";
 import { ClientRegistration } from "@/entities/client";
-import { submitClientRegistration, type RegisterClientResult } from "../model/register-client-action";
+import { registerClientRegistration } from "../model/register-client-action";
 import {City} from "@/entities/city";
-import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/shared/ui/select";
+import { FormError } from "@/shared/ui/form-error";
+import { OptionSelect } from "@/shared/ui/option-select";
+import {ActionResult} from "@/shared/lib/action-result";
 
 const initialFormState: ClientRegistration = {
     firstName: "",
@@ -25,12 +27,12 @@ const initialFormState: ClientRegistration = {
     dataUsageConsent: false,
 };
 
-interface ClientCity  {
+interface RegisterClientFormProps  {
     cities: City[];
 }
 
-export function RegisterClientForm({ cities }: ClientCity ) {
-    const [result, setResult] = useState<RegisterClientResult | null>(null);
+export function RegisterClientForm({ cities }: RegisterClientFormProps ) {
+    const [result, setResult] = useState<ActionResult | null>(null);
     const [form, setForm] = useState<ClientRegistration>(initialFormState);
     const [isPending, setIsPending] = useState(false);
 
@@ -47,7 +49,7 @@ export function RegisterClientForm({ cities }: ClientCity ) {
             onSubmit={async (event) => {
                 event.preventDefault();
                 setIsPending(true);
-                const outcome = await submitClientRegistration(form);
+                const outcome = await registerClientRegistration(form);
                 setIsPending(false);
                 setResult(outcome);
             }}
@@ -55,11 +57,7 @@ export function RegisterClientForm({ cities }: ClientCity ) {
         >
             <p className="text-xs text-muted-foreground">Tous les champs sont obligatoires.</p>
 
-            {result && !result.success && (
-                <Alert variant="destructive">
-                    <AlertDescription>{result.message}</AlertDescription>
-                </Alert>
-            )}
+            <FormError result={result} />
 
             <div className="grid gap-4 sm:grid-cols-2">
                 <Field>
@@ -89,20 +87,13 @@ export function RegisterClientForm({ cities }: ClientCity ) {
 
             <Field>
                 <Label htmlFor="city">Ville</Label>
-                <Select
-                    items={cities.map((city) => ({ label: city.name, value: city.id }))}
-                    value={form.cityId || null}
-                    onValueChange={(value) => setForm((prev) => ({ ...prev, cityId: value ?? "" }))}
-                >
-                    <SelectTrigger id="city">
-                        <SelectValue placeholder="Sélectionner votre ville" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        { cities.map( (city) => (
-                            <SelectItem key={city.id} value={city.id}>{city.name}</SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
+                <OptionSelect
+                    id="city"
+                    options={cities}
+                    value={form.cityId}
+                    placeholder="Sélectionner votre ville"
+                    onChange={(cityId) => setForm((prev) => ({ ...prev, cityId }))}
+                />
             </Field>
 
             <Field>

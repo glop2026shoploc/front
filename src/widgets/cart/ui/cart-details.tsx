@@ -13,8 +13,7 @@ import { Badge } from "@/shared/ui/badge";
 import { buttonVariants } from "@/shared/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/shared/ui/table";
-
-const euros = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
+import {formatEuros} from "@/shared/lib/format";
 
 export async function CartDetails() {
     let cart: Cart;
@@ -121,7 +120,7 @@ export async function CartDetails() {
                                             </div>
                                         </div>
                                     </TableCell>
-                                    <TableCell>{euros.format(item.unitPrice)}</TableCell>
+                                    <TableCell>{formatEuros(item.unitPrice)}</TableCell>
                                     <TableCell>
                                         <CartItemControls
                                             productId={item.productId}
@@ -131,7 +130,7 @@ export async function CartDetails() {
                                         />
                                     </TableCell>
                                     <TableCell className={item.available ? "text-right" : "text-right text-muted-foreground line-through"}>
-                                        {euros.format(item.lineTotal)}
+                                        {formatEuros(item.lineTotal)}
                                     </TableCell>
                                 </TableRow>
                             ))}
@@ -142,7 +141,7 @@ export async function CartDetails() {
                                     Total
                                 </TableCell>
                                 <TableCell className="text-right font-medium" data-testid="cart-total">
-                                    {euros.format(cart.total)}
+                                    {formatEuros(cart.total)}
                                 </TableCell>
                             </TableRow>
                         </TableFooter>

@@ -7,12 +7,11 @@ import { routes } from "@/shared/config/routes";
 import { siteConfig } from "@/shared/config/site";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/alert";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
+import {formatEuros} from "@/shared/lib/format";
 
 export const metadata: Metadata = {
     title: `Mon portefeuille - ${siteConfig.name}`,
 };
-
-const euros = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
 
 export default async function WalletPage() {
     const session = await getSessionClaims();
@@ -50,7 +49,7 @@ export default async function WalletPage() {
                 <CardHeader>
                     <CardDescription>Solde actuel</CardDescription>
                     <CardTitle className="text-3xl" data-testid="wallet-balance">
-                        {euros.format(balance)}
+                        {formatEuros(balance)}
                     </CardTitle>
                 </CardHeader>
             </Card>

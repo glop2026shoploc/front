@@ -4,17 +4,16 @@ import { routes } from "@/shared/config/routes";
 import { Badge } from "@/shared/ui/badge";
 import { orderStatusBadgeVariant, orderStatusLabels } from "../lib/order-status";
 import type { Order } from "../model/types";
-
-const dateTime = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Paris" });
+import {formatDateTime} from "@/shared/lib/format";
 
 function statusDateLabel(order: Order): string {
     if (order.status === "READY" && order.pickupDeadline) {
-        return `À récupérer avant le ${dateTime.format(new Date(order.pickupDeadline))}`;
+        return `À récupérer avant le ${formatDateTime(order.pickupDeadline)}`;
     }
     if (order.status === "COLLECTED" && order.collectedAt) {
-        return `Récupérée le ${dateTime.format(new Date(order.collectedAt))}`;
+        return `Récupérée le ${formatDateTime(order.collectedAt)}`;
     }
-    return `Commandée le ${dateTime.format(new Date(order.createdAt))}`;
+    return `Commandée le ${formatDateTime(order.createdAt)}`;
 }
 
 interface OrderListItemProps {

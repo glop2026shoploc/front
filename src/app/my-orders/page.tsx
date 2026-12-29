@@ -11,7 +11,7 @@ interface MyOrdersPageProps {
     searchParams: Promise<{ paiement?: string; points?: string }>;
 }
 
-export default async function MyOrders({ searchParams }: MyOrdersPageProps) {
+export default async function MyOrdersPage({ searchParams }: MyOrdersPageProps) {
     const session = await getSessionClaims();
     if (!session) {
         redirect(routes.signIn);

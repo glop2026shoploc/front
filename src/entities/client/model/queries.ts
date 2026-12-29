@@ -1,4 +1,4 @@
-import {AddClient, ClientRegistration} from "@/entities/client/model/types";
+import {NewClientProfile, ClientRegistration} from "@/entities/client/model/types";
 import {apiConfig} from "@/shared/config/api";
 import {readProblemMessage} from "@/shared/api/problem-detail";
 import { apiFetch } from "@/shared/api/fetch";
@@ -27,7 +27,7 @@ export async function registerClient(client: ClientRegistration): Promise<void> 
 }
 
 
-export async function addClient(client: AddClient): Promise<void> {
+export async function addClient(client: NewClientProfile): Promise<void> {
     const response = await apiFetch(apiConfig.users+"/client", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
