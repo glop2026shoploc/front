@@ -1,12 +1,11 @@
 import Link from "next/link";
-import { ShoppingCart } from "lucide-react";
+import { Package, ShoppingCart } from "lucide-react";
 import { routes } from "@/shared/config/routes";
 import { siteConfig } from "@/shared/config/site";
 import { buttonVariants } from "@/shared/ui/button";
 import { getProfile, getSession, getSessionClaims } from "@/entities/user";
 import { LogoutButton } from "@/features/logout";
 import { ProfileLink } from "./profile-link";
-import {Package} from "lucide-react";
 import { getCart, type Cart } from "@/entities/cart";
 import { getMyLoyaltyAccount } from "@/entities/loyalty-account";
 
@@ -42,8 +41,9 @@ export async function SiteHeader() {
 
                     {
                         session?.role === "CLIENT" && (
-                            <Link href={routes.myOrders} className="font-medium hover:underline">
-                                <Package /> Mes commandes
+                            <Link href={routes.myOrders} className="flex items-center gap-1 font-medium hover:underline">
+                                <Package className="size-4" />
+                                <span className="sr-only sm:not-sr-only">Mes commandes</span>
                             </Link>
                         )
                     }
